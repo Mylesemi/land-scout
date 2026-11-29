@@ -36,5 +36,19 @@
       "lat": 37.1768128,
       "lng": 127.0528751
     }
+  ],
+  "private_items": [
+    {
+      "lot_id": "sale:daangn-4805449",
+      "name": "갈천리 51 대지",
+      "property_type": "토지",
+      "address": "경기도 화성시 향남읍 갈천리 51",
+      "min_price": 120000000,
+      "area": 361,
+      "category": "대지",
+      "appraisal": 150000000,
+      "url": "https://realty.daangn.com/articles/4805449",
+      "status": "판매 여부 미확인"
+    }
   ]
 }
