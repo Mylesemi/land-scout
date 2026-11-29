@@ -136,14 +136,29 @@ if (window.L) {
 }
 $('mapSearch').hidden=!map;
 ['fitAll','baseLocation'].forEach(id=>$(id).disabled=!map);
-const locationType = lot => parcelShapes.has(String(lot.pnu)) ? 'parcel' : !point(lot) ? 'unknown' : lot.location_precision === 'exact' ? 'exact' : 'area';
+function matchingParcel(lot) {
+  const feature=parcelShapes.get(String(lot.pnu));
+  const normalize=address=>String(address || '').replace(/\s+/g,'').replace(/^경기도/,'경기');
+  return feature && normalize(feature.properties.address)===normalize(lot.address) ? feature : null;
+}
+const locationType = lot => matchingParcel(lot) ? 'parcel' : !point(lot) ? 'unknown' : lot.location_precision === 'exact' ? 'exact' : 'area';
 const locationLabel = {parcel:'필지 경계 확인',exact:'지번 위치 확인',area:'지역 참고 위치',unknown:'위치 미확인'};
 const isMappable = lot => showMapPosition(locationType(lot),$('location').value);
+
+function applyVerifiedPoint(lot,locations) {
+  const verified=locations?.[lot.address];
+  const coords=verified && point(verified);
+  if (!coords) return lot;
+  const address=verified.road_address ? {road_address:verified.road_address} : {};
+  if (lot.location_precision==='parcel') return {...lot,...address};
+  const [lat,lng]=coords;
+  return {...lot,...address,lat,lng,location_precision:'exact',geocode_source:verified.source,location_source_url:verified.source_url};
+}
 
 function inSearchArea(lot) {
   if (!searchBounds) return true;
   if (!isMappable(lot)) return false;
-  const bounds=parcelBounds.get(String(lot.pnu));
+  const bounds=matchingParcel(lot) && parcelBounds.get(String(lot.pnu));
   if (bounds) return searchBounds.intersects(bounds);
   const coords=point(lot);
   return coords && searchBounds.contains(coords);
@@ -194,6 +209,10 @@ function popupContent(rows,type) {
     (approximate ? '<p>지역 참고 위치는 지번 검색으로 실제 위치를 확인하세요.</p>' : '')+
     '<div class="popup-items">'+rows.map(row=>'<button type="button" class="popup-lot" data-record="'+esc(row.key)+'"><b>'+compactMoney(row.lot.min_price)+'</b>'+esc(shortAddress(row.lot))+'<br><small>'+esc(row.lot.property_type)+' · '+esc(locationLabel[locationType(row.lot)])+(row.lot.share ? ' · 지분 매각' : '')+'</small></button>').join('')+'</div>';
 }
+function markerPosition(group) {
+  const entry=map.getZoom()>=16 && group.entries.find(item=>item.rows.some(row=>row.key===selectedKey));
+  return entry ? entry.coords : group.coords;
+}
 function updateSelection() {
   cardNodes.forEach((node,key)=>{
     node.classList.toggle('active',key===selectedKey);
@@ -201,6 +220,7 @@ function updateSelection() {
   });
   markerGroups.forEach(entry=>{
     const selected=entry.rows.some(row=>row.key===selectedKey);
+    entry.marker.setLatLng(markerPosition(entry));
     entry.marker.setIcon(markerIcon(entry,selected));
     entry.marker.setZIndexOffset(selected ? 1000 : 0);
   });
@@ -258,7 +278,7 @@ function drawMarkers() {
     const pick=group.rows.length>1;
     const selected=group.rows.some(row=>row.key===selectedKey);
     const title=(clustered ? '주변 매물'+(group.rows.some(row=>locationType(row.lot)==='area') ? ' (지역 참고 포함)' : '') : locationLabel[group.type])+' '+group.rows.length+'건 · '+compactMoney(Math.min(...group.rows.map(row=>row.lot.min_price)))+(group.rows.length>1 ? '부터' : '');
-    group.marker=L.marker(group.coords,{icon:markerIcon(group,selected),title,alt:title,zIndexOffset:selected ? 1000 : 0}).addTo(markerLayer);
+    group.marker=L.marker(markerPosition(group),{icon:markerIcon(group,selected),title,alt:title,zIndexOffset:selected ? 1000 : 0}).addTo(markerLayer);
     group.entries.forEach(entry=>entry.marker=group.marker);
     group.marker.bindTooltip(expand ? '확대하여 '+group.rows.length+'건 보기' : pick ? '매물 '+group.rows.length+'건 선택' : locationLabel[group.type],{direction:'top',offset:[0,-33],className:'lot-tooltip'});
     if (!expand && (pick || !mobileLayout.matches)) {
@@ -338,7 +358,7 @@ function createCard(lot) {
   }
   const appendLink=(url,label)=>{const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=label;actions.append(a);};
   if (canFocus) appendLink(naverMapURL,'네이버 지도 ↗');
-  const sourceURL=parcelShapes.get(String(lot.pnu))?.properties?.source_url;
+  const sourceURL=matchingParcel(lot)?.properties?.source_url;
   if (typeof sourceURL==='string' && sourceURL.startsWith('https://gris.gg.go.kr/map/main/grisMapView.do?')) appendLink(sourceURL,'공식 지적도 ↗');
   const onbid=onbidDestination(lot);
   appendLink(onbid.url,onbid.direct ? '온비드 물건 상세 ↗' : '온비드에서 검색 ↗');
@@ -360,6 +380,7 @@ function createCard(lot) {
     ['진입도로',lot.road],['상수도 / 하수도',(lot.water || '미확인')+' / '+(lot.sewer || '미확인')],['전력계통 / 일조',(lot.grid || '미확인')+' / '+(lot.sunlight || '미확인')]];
   const dl=card.querySelector('dl');
   if (lot.road_address) fields.unshift(['도로명주소',lot.road_address]);
+  if (lot.location_source_url && lot.geocode_source) fields.push(['위치 확인 근거',lot.geocode_source]);
   fields.forEach(([label,value])=>{const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=value ?? '미확인';dl.append(dt,dd);});
   return card;
 }
@@ -474,11 +495,16 @@ function updateSummary() {
 async function load() {
   if (loading) return;
   loading=true; $('refresh').disabled=true; $('refresh').textContent='확인 중…';
-  const [auctions,parcels,driving]=await Promise.allSettled([readJSON('./data/auctions.json'),readJSON('./data/parcels.geojson'),readJSON('./data/driving.json')]);
+  const [auctions,parcels,driving,verified]=await Promise.allSettled([
+    readJSON('./data/auctions.json'),readJSON('./data/parcels.geojson'),
+    readJSON('./data/driving.json'),readJSON('./data/verified-locations.json')
+  ]);
   if (driving.status==='fulfilled' && driving.value?.routes && typeof driving.value.routes==='object') driveRoutes=driving.value.routes;
   if (auctions.status==='fulfilled' && Array.isArray(auctions.value?.items)) {
     currentData=auctions.value;
-    auctionItems=currentData.items.filter(lot=>lot && lot.address && Number.isFinite(lot.min_price) && lot.min_price>0 && lot.min_price<=MAX_PRICE);
+    auctionItems=currentData.items
+      .filter(lot=>lot && lot.address && Number.isFinite(lot.min_price) && lot.min_price>0 && lot.min_price<=MAX_PRICE)
+      .map(lot=>applyVerifiedPoint(lot,verified.value));
     lastScheduleCheck=Date.now();
     lots=groupLots(auctionItems,lastScheduleCheck);
     page=1;

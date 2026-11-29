@@ -5,7 +5,33 @@
     "road_address": "경기도 용인시 기흥구 서천로127번길 11-5",
     "building": "경희마크 329",
     "source": "도로명주소·건물 위치 자료 대조",
-    "source_url": "https://jusoga.com/b/4146311000108120000000001",
+    "source_url": "https://jusoga.com/b/4146311000108120000000001/경기도-용인시-기흥구-서천로127번길-11-5-서천동",
+    "checked_on": "2026-11-29"
+  },
+  "경기도 화성시 병점구 진안동 629-8": {
+    "lat": 37.2176108633601,
+    "lng": 127.029930585967,
+    "road_address": null,
+    "source": "온비드 물건관리번호·필지고유번호와 지번 좌표 대조",
+    "source_url": "https://migong.kr/property/fa6383c4-2c8f-4630-920c-9b17711e0a49",
+    "checked_on": "2026-11-29"
+  },
+  "경기도 화성시 병점동 844-1": {
+    "lat": 37.2136463,
+    "lng": 127.0426897,
+    "road_address": "경기도 화성시 병점구 병점1로 218",
+    "building": "씨네샤르망",
+    "source": "도로명주소·건물 위치 자료 대조",
+    "source_url": "https://findby.co.kr/details/18405-415953210046-st-69820a4ba50871f4955e0b18",
+    "checked_on": "2026-11-29"
+  },
+  "경기도 화성시 병점구 병점동 359": {
+    "lat": 37.2063139898419,
+    "lng": 127.0379602026,
+    "road_address": "경기도 화성시 병점구 병점2로 15",
+    "building": "대창그린아파트 단지",
+    "source": "도로명주소·아파트 단지 위치 자료 대조",
+    "source_url": "https://findby.co.kr/details/18411-415953210047-st-69820a4ba50871f4955e0ad8",
     "checked_on": "2026-11-29"
   }
 }
