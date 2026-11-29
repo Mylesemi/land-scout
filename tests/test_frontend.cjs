@@ -209,3 +209,32 @@ test('personal sales keep their exact asking price and reject unsafe source link
   assert.equal(normalizeSale({...input,url:'javascript:alert(1)'}),null);
   assert.equal(normalizeSale({...input,url:'https://user:secret@example.com/'}),null);
 });
+
+test('the weekend workshop search uses cadastral type, usable area and live auction phase',()=>{
+  const {workshopLandKind,workshopCandidate}=require('../app-data.js');
+  const base={property_type:'토지',category:'부동산 토지 대',area:361,market:'sale'};
+  assert.equal(workshopLandKind('토지 대지'),'대지');
+  assert.equal(workshopLandKind('부동산 토지 도로'),'');
+  assert.equal(workshopCandidate(base,{buildingLandOnly:true}),true);
+  assert.equal(workshopCandidate({...base,category:'전'},{buildingLandOnly:true}),false);
+  assert.equal(workshopCandidate({...base,area:1000}),false);
+  assert.equal(workshopCandidate({...base,area:164}),false);
+  assert.equal(workshopCandidate({...base,area:300,land_area:1000}),false);
+  assert.equal(workshopCandidate({...base,category:'도로'}),false);
+  assert.equal(workshopCandidate({...base,share:true}),false);
+  assert.equal(workshopCandidate({...base,market:'auction',status:'유찰'},{now}),false);
+  assert.equal(workshopCandidate({...base,market:'auction',bid_start:'202611161400',bid_end:'202611181700'},{now}),true);
+});
+
+test('optional land details survive saving and older personal sales still load',()=>{
+  const {normalizeSale,workshopCandidate}=require('../app-data.js');
+  const input={lot_id:'sale:example',address:'경기도 화성시 향남읍 갈천리 51',property_type:'토지',
+    min_price:105000000,url:'https://land.naver.com/'};
+  const old=normalizeSale(input);
+  assert.ok(old);
+  assert.ok(!Object.hasOwn(old,'area'));
+  const updated=normalizeSale({...input,category:'대',area:'361'});
+  assert.equal(updated.area,361);
+  assert.ok(workshopCandidate(updated));
+  assert.ok(!workshopCandidate(normalizeSale({...input,area:'-8',category:'임야'})));
+});

@@ -2205,3 +2205,16 @@ svg.icon {
 .lot-pin.sale:not(.selected) {color:#116657;border-color:#52a395}
 .lot-pin.sale:not(.selected):after {border-color:#52a395}
 #showPublicSales {margin-top:10px}
+
+.workshop-filter {background:#eaf4ec;border-color:#bfdccd;color:#215c48}
+.workshop-filter[aria-pressed="true"] {background:#215c48;border-color:#215c48;color:#fff}
+.workshop-tools {background:#f5fbf7;border-color:#d3e6da}
+.workshop-tools label {color:#334e43;font-size:12px;cursor:pointer;white-space:nowrap}
+.workshop-tools input {accent-color:#215c48;vertical-align:middle}
+.workshop-tools nav a {color:#215c48}
+.workshop-tools > .secondary {margin-top:10px}
+.workshop-badge {background:#eaf4ec;color:#215c48}
+.workshop-details {margin:12px 0 10px;padding:10px 12px;background:#f5fbf7;border-radius:8px}
+.workshop-details h4 {margin:0 0 7px;font-size:12px;color:#215c48}
+.workshop-details dl {margin:0}
+.sale-land-fields:not([hidden]) {display:grid;grid-template-columns:1fr 1fr;gap:12px}

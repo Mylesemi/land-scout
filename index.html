@@ -15,10 +15,10 @@
   gtag('config', 'G-CVFCN7ZP28');
 </script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="./styles.css?v=20261129-sale">
+<link rel="stylesheet" href="./styles.css?v=20261130-workshop">
 <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script defer src="./app-data.js?v=20261129-sale"></script>
-<script defer src="./app.js?v=20261129-sale"></script>
+<script defer src="./app-data.js?v=20261130-workshop"></script>
+<script defer src="./app.js?v=20261130-workshop"></script>
 </head>
 <body data-view="map">
 <svg class="svg-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -41,6 +41,7 @@
 </header>
 <nav class="filter-bar" aria-label="매물 검색 조건">
   <div class="filter-scroll">
+    <button id="workshopFilter" class="filter-pill workshop-filter" type="button" aria-pressed="false" aria-controls="workshopTools">주말농장·작업실</button>
     <label class="filter-select market-select"><span class="sr-only">거래 방식</span><select id="market"><option value="all">거래 방식 전체</option><option value="auction">온비드 공매</option><option value="sale">일반 매매</option></select></label>
     <button id="driveFilter" class="filter-pill drive-filter" type="button" aria-pressed="false" title="힐스테이트서천 인근 도로부터 예상 운전 30분 이내">차량 30분</button>
     <label class="filter-select"><span class="sr-only">매물 종류</span><select id="kind"><option value="all">토지 + 주택</option><option value="토지">토지</option><option value="주택">주택</option></select></label>
@@ -56,12 +57,21 @@
   <section class="results-panel" aria-labelledby="resultsHeading">
     <div class="results-top">
       <div class="results-kicker"><span>경기도</span><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg><span id="scopeLabel">전체 매물</span></div>
-      <div class="results-title"><h1 id="resultsHeading" tabindex="-1">발견한 매물 <span id="count">—</span></h1><label class="sort-select"><span class="sr-only">매물 정렬</span><select id="sort"><option value="location">위치 확인순</option><option value="price">낮은 가격순</option><option value="closing">입찰 종료순</option><option value="drive">운전 시간 짧은순</option></select></label></div>
+      <div class="results-title"><h1 id="resultsHeading" tabindex="-1">발견한 매물 <span id="count">—</span></h1><label class="sort-select"><span class="sr-only">매물 정렬</span><select id="sort"><option value="workshop" hidden>주말농장 조건순</option><option value="location" selected>위치 확인순</option><option value="price">낮은 가격순</option><option value="closing">입찰 종료순</option><option value="drive">운전 시간 짧은순</option></select></label></div>
       <p class="results-subtitle" id="listHint">가격과 위치를 함께 비교해 보세요.</p>
       <button class="list-area-clear" type="button" data-clear-area hidden>지도 범위 해제 <svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button>
       <div class="list-tabs" aria-label="매물 목록 범위"><button type="button" class="active" data-scope="all" aria-pressed="true">전체 <span id="allCount">—</span></button><button type="button" data-scope="mapped" aria-pressed="false">지도에 표시 <span id="mappedCount">—</span></button><button type="button" data-scope="saved" aria-pressed="false">관심 <span id="savedTabCount">0</span></button></div>
     </div>
-    <div class="list-scroll" id="listScroll"><section id="saleTools" class="sale-tools" aria-labelledby="saleToolsHeading" hidden>
+    <div class="list-scroll" id="listScroll"><section id="workshopTools" class="sale-tools workshop-tools" aria-labelledby="workshopHeading" hidden>
+      <div><h2 id="workshopHeading">주말농장·작업실</h2><label><input id="buildingLandOnly" type="checkbox"> 대지만 보기</label></div>
+      <p>약 50~302평 토지 · 지분 제외 · 서천 차량 30분 이내 우선. 이동 시간이 확인되지 않은 후보도 표시해요.</p>
+      <nav aria-label="일반 매매 원문 검색">
+        <a href="https://realty.daangn.com/map/%EA%B2%BD%EA%B8%B0%EB%8F%84/%ED%99%94%EC%84%B1%EC%8B%9C%20%EB%A7%8C%EC%84%B8%EA%B5%AC/%ED%86%A0%EC%A7%80" target="_blank" rel="noopener noreferrer">당근 화성 토지 ↗</a>
+        <a href="https://m.land.naver.com/map/37.238128:127.075942:12/TJ/A1" target="_blank" rel="noopener noreferrer">네이버 토지 매매 ↗</a>
+        <a href="https://www.fbo.or.kr/gis/map.do?menuId=020080" target="_blank" rel="noopener noreferrer">농지 직거래 ↗</a>
+      </nav>
+      <button id="addWorkshopSale" type="button" class="secondary">＋ 찾은 매물 저장</button>
+    </section><section id="saleTools" class="sale-tools" aria-labelledby="saleToolsHeading" hidden>
       <div><h2 id="saleToolsHeading">일반 매매 찾기</h2><button id="addSale" type="button" class="secondary">＋ 내 매물 추가</button></div>
       <nav aria-label="외부 매매 검색"><a href="https://m.land.naver.com/map/37.238128:127.075942:12/TJ/A1" target="_blank" rel="noopener noreferrer">토지 매매 ↗</a><a href="https://m.land.naver.com/map/37.238128:127.075942:12/APT:VL:DDDGG:JWJT:SGJT:HOJT/A1" target="_blank" rel="noopener noreferrer">주택 매매 ↗</a><a href="https://www.fbo.or.kr/gis/map.do?menuId=020080" target="_blank" rel="noopener noreferrer">농지 직거래 ↗</a></nav>
       <p>네이버페이 부동산·농지거래e음에서 찾은 민간 매물을 이 브라우저에 저장할 수 있어요.</p>
@@ -119,6 +129,10 @@
     <label class="schedule-field">매물 종류<select name="kind"><option value="토지">토지</option><option value="주택">주택</option></select></label>
     <label class="schedule-field">경기도 주소<input name="address" type="text" placeholder="예시 · 경기도 화성시 …" maxlength="140" required></label>
     <label class="schedule-field">매매 호가 (원)<input name="price" type="number" min="1" max="1000000000" step="1" inputmode="numeric" required></label>
+    <div id="saleLandFields" class="sale-land-fields">
+      <label class="schedule-field">지목<select name="category"><option value="">미확인</option><option value="대지">대지</option><option value="전">전</option><option value="답">답</option><option value="과수원">과수원</option></select></label>
+      <label class="schedule-field">토지 면적 (㎡)<input name="area" type="number" min="0.01" step="0.01" inputmode="decimal"></label>
+    </div>
     <label class="schedule-field">원문 링크<input name="url" type="url" placeholder="https://…" maxlength="2048" required></label>
     <p class="schedule-help">매물은 이 브라우저에 저장됩니다. 주소가 확인되면 지도에서도 볼 수 있어요.</p>
     <p id="saleError" class="schedule-error" role="alert" hidden></p>

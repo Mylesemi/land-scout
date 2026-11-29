@@ -20,6 +20,9 @@ const shortAddress = lot => {
 const areaText = value => Number.isFinite(Number(value)) && value != null && value!=='' ? Number(value).toLocaleString('ko-KR',{maximumFractionDigits:2}) + '㎡' : '면적 미확인';
 const icon = name => '<svg class="icon" aria-hidden="true"><use href="#icon-' + name + '"/></svg>';
 const MAX_PRICE=1000000000;
+const WORKSHOP_START_PRICE=150000000;
+const WORKSHOP_REGION=/^경기도 (?:수원|용인|화성|오산|평택|안성|의왕|이천|광주)시(?:\s|$)/;
+let workshopMode=false;
 const PRICE_BANDS=[
   {floor:0,cap:100000000}, {floor:100000000,cap:300000000},
   {floor:300000000,cap:500000000}, {floor:500000000,cap:MAX_PRICE}
@@ -95,10 +98,22 @@ const point = lot => {
   const lat = Number(lot.lat), lng = Number(lot.lng);
   return Number.isFinite(lat) && Number.isFinite(lng) && lat >= 33 && lat <= 39.5 && lng >= 124 && lng <= 132 ? [lat, lng] : null;
 };
-const {matchesPrice,normalizeSale,bidTimestamp,bidPhase,groupLots,kstDate,validScheduleRange,filterLotsBySchedule,routeEstimate,onbidDestination,showMapPosition} = LandScoutData;
+const {matchesPrice,normalizeSale,workshopLandKind,workshopCandidate,bidTimestamp,bidPhase,groupLots,kstDate,validScheduleRange,filterLotsBySchedule,routeEstimate,onbidDestination,showMapPosition} = LandScoutData;
 const driveRoute=lot=>routeEstimate(lot,driveRoutes);
 const driveSeconds=lot=>driveRoute(lot)?.seconds ?? Infinity;
 const driveMinutes=route=>Math.max(1,Math.ceil(route.seconds/60))+'분';
+function referenceDrive(lot,now) {
+  const ref=lot.curatedSale && lot.route_reference;
+  const age=now-Date.parse(ref?.checked_at);
+  return ref && Number.isInteger(ref.minutes) && ref.minutes>0 && age>=0 && age<=30*86400000 ? ref : null;
+}
+function workshopDriveRank(lot,now) {
+  const seconds=driveSeconds(lot);
+  if (seconds<=1800) return 0;
+  const reference=referenceDrive(lot,now);
+  if (reference?.minutes<=30) return 1;
+  return Number.isFinite(seconds) || reference ? 3 : 2;
+}
 const routeTimeFormat=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 const defaultSchedule=()=>({phase:'all',basis:'end',from:'',to:''});
 let scheduleFilters=defaultSchedule();
@@ -220,7 +235,11 @@ function chooseRows() {
   const market=$('market').value, priceRanges=selectedPriceRanges(priceSelection);
   const auctions=market==='sale' ? [] : filterLotsBySchedule(lots,scheduleFilters,now,priceRanges);
   const sales=market==='auction' ? [] : [...personalSales.map(locateSale),...currentPublicSales(now),...currentPrivateSales()].filter(lot=>matchesPrice(lot,priceRanges));
+  const excluded=new Set(workshopMode ? publishedSales?.workshop_exclusions : []);
+  const buildingLandOnly=$('buildingLandOnly').checked;
   const rows = [...auctions,...sales].filter(lot =>
+    (!workshopMode || !excluded.has(lot.lot_id) && workshopCandidate(lot,{buildingLandOnly,now}) &&
+      (WORKSHOP_REGION.test(lot.address) || driveSeconds(lot)<=1800)) &&
     inSearchArea(lot) && (!driveOnly || driveSeconds(lot)<=1800) &&
     (kind === 'all' || lot.property_type === kind) &&
     (precision === 'all' || precision === 'exact' && ['exact','parcel'].includes(locationType(lot)) || precision === locationType(lot)) &&
@@ -236,7 +255,11 @@ function chooseRows() {
     }
     return Infinity;
   };
+  const landRank=lot=>workshopLandKind(lot.category)==='대지' ? 0 : 1;
   return rows.sort((a,b) => {
+    if (sort==='workshop') return workshopDriveRank(a,now)-workshopDriveRank(b,now) ||
+      landRank(a)-landRank(b) || Number(b.market==='sale')-Number(a.market==='sale') ||
+      ranks[locationType(a)]-ranks[locationType(b)] || a.min_price-b.min_price;
     if (sort === 'closing') return deadline(a)-deadline(b) || a.min_price-b.min_price;
     if (sort === 'price') return a.min_price - b.min_price;
     if (sort === 'drive') return driveSeconds(a)-driveSeconds(b) || a.min_price-b.min_price;
@@ -375,7 +398,7 @@ function renderMap(rows,recenter=true) {
 }
 function compactSchedule(lot) {
   if (lot.publicSale) return ['LH 선착순 매각',lot.noticeDate+' 공고 기준'];
-  if (lot.curatedSale) return ['직거래 탐색 후보','판매 여부 미확인'];
+  if (lot.curatedSale) return [lot.listing_source || '일반 매매 탐색 후보','판매 여부 미확인'];
   if (lot.market==='sale') return ['일반 매매','직접 저장'];
   const start=bidTimestamp(lot.bid_start),end=bidTimestamp(lot.bid_end),phase=bidPhase(lot);
   const date=value=>new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'numeric',day:'numeric'}).format(value);
@@ -385,9 +408,32 @@ function compactSchedule(lot) {
   if (phase==='ended') return [phaseLabels[phase],/취소|중지|완료|낙찰|유찰/.test(lot.status || '') ? lot.status : date(end)+' 마감'];
   return [phaseLabels[phase],'일정은 온비드에서 확인'];
 }
+const WORKSHOP_CHECKS=[
+  ['building','용도지역·작업실 허가'],
+  ['road','차량 진입·건축법상 접도'],
+  ['water','상수도·하수도·관수'],
+  ['power','전기 용량·광인터넷'],
+  ['solar','일조·태양광 계통연계']
+];
+function appendWorkshopDetails(content,actions,lot) {
+  const section=document.createElement('section');
+  section.className='workshop-details';
+  section.innerHTML='<h4>매수 전 확인</h4><dl></dl>';
+  const list=section.querySelector('dl');
+  for (const [key,label] of WORKSHOP_CHECKS) {
+    const term=document.createElement('dt'), value=document.createElement('dd');
+    term.textContent=label;
+    const note=lot.curatedSale && lot.workshop_notes?.[key];
+    value.textContent=note ? '원문 표기 · '+note+' · 확인 필요' : '확인 필요';
+    list.append(term,value);
+  }
+  content.insertBefore(section,actions);
+}
 function createCard(lot) {
   const type=locationType(lot),key=recordKey(lot),[schedule,status]=compactSchedule(lot);
   const sale=lot.market==='sale',route=driveRoute(lot);
+  const reference=referenceDrive(lot,Date.now());
+  const showWorkshop=lot.property_type==='토지' && (workshopMode || lot.curatedSale);
   const naverMapURL='https://map.naver.com/p/search/'+encodeURIComponent(lot.road_address || lot.address);
   const canFocus=isMappable(lot) && Boolean(map);
   const mapAction=canFocus
@@ -396,11 +442,16 @@ function createCard(lot) {
   const category=String(lot.category || '').replace(/^부동산\s*/, '').replace(/^(토지|주거용건물)\s*/, '');
   const card=document.createElement('article');card.className='lot';card.dataset.record=key;
   card.setAttribute('aria-label',(lot.publicSale ? lot.name : shortAddress(lot))+' · '+money(lot.min_price));
-  const area=lot.publicSale ? '<b>'+areaText(lot.area)+'</b> · 전용면적' : sale ? '개인 저장 매물' : '<b>'+esc(areaText(lot.area))+'</b> · '+(lot.property_type==='주택' ? '건물 면적' : '토지 면적');
+  const area=lot.publicSale ? '<b>'+areaText(lot.area)+'</b> · 전용면적' :
+    sale && !lot.area ? '개인 저장 매물' : '<b>'+esc(areaText(lot.land_area ?? lot.area))+'</b> · '+(lot.property_type==='주택' ? '건물 면적' : '토지 면적');
+  const landKind=workshopLandKind(lot.category);
+  const badges=showWorkshop ? (landKind ? '<span class="badge workshop-badge">'+esc(landKind)+(sale ? ' · 원문/입력' : '')+'</span>' : '')+
+    (reference && !route ? '<span class="badge drive-badge">'+esc(reference.basis)+' 약 '+reference.minutes+'분</span>' :
+      !route ? '<span class="badge">운전 시간 미확인</span>' : '') : '';
   card.innerHTML='<div class="lot-top"><span class="property-kind">'+esc(lot.property_type || '공매')+'<em>·</em>'+(sale ? '<span class="sale-kind">일반 매매</span>' : esc(category || '종류 미확인'))+'</span><button class="favorite-button" type="button" aria-label="'+esc(shortAddress(lot))+' 관심 매물 '+(savedLot(lot) ? '해제' : '저장')+'" aria-pressed="'+savedLot(lot)+'">'+icon('heart')+'</button></div>'+
     '<div class="price-row"><strong class="price" title="'+money(lot.min_price)+'">'+compactMoney(lot.min_price)+'</strong><span class="price-label">'+(lot.matching_round_count ? '선택 일정 입찰가' : priceBasis(lot))+'</span></div>'+
     '<h3>'+esc(lot.publicSale ? lot.name : shortAddress(lot))+'</h3><p class="property-meta">'+area+'</p>'+
-    '<div class="badges"><span class="badge '+type+'">'+lotLocationLabel(lot)+'</span>'+(route ? '<span class="badge drive-badge">차량 약 '+driveMinutes(route)+'</span>' : '')+(lot.share ? '<span class="badge share">지분 매각</span>' : '')+(lot.multiple_parcels ? '<span class="badge">여러 필지 · 대표 경계</span>' : '')+'</div>'+
+    '<div class="badges"><span class="badge '+type+'">'+lotLocationLabel(lot)+'</span>'+(route ? '<span class="badge drive-badge">차량 약 '+driveMinutes(route)+'</span>' : '')+(lot.share ? '<span class="badge share">지분 매각</span>' : '')+(lot.multiple_parcels ? '<span class="badge">'+(type==='parcel' ? '여러 필지 · 대표 경계' : '여러 필지')+'</span>' : '')+badges+'</div>'+
     '<div class="card-bottom"><p class="schedule"><b>'+esc(schedule)+'</b>'+esc(status)+'</p>'+mapAction+'</div>'+
     '<details class="lot-details"><summary>'+(sale ? '매매·상세 정보' : '입찰·상세 정보')+'</summary><div class="lot-details-content"><p class="full-name">'+esc(lot.name || lot.address)+'</p><p class="schedule-full">'+
     (sale ? priceBasis(lot)+' <b>'+money(lot.min_price)+'</b>' : '표시 일정의 최저입찰가 <b>'+money(lot.min_price)+'</b><br>시작 '+fmtBid(lot.bid_start)+'<br>종료 '+fmtBid(lot.bid_end))+'</p><div class="lot-actions"></div><dl></dl></div></details>';
@@ -416,10 +467,17 @@ function createCard(lot) {
   }
   const appendLink=(url,label)=>{const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=label;actions.append(a);};
   if (canFocus) appendLink(naverMapURL,'네이버 지도 ↗');
+  if (showWorkshop) {
+    appendWorkshopDetails(content,actions,lot);
+    const usePlan=matchingParcel(lot) && pnuValid(lot.pnu) ?
+      'https://www.eum.go.kr/web/ar/lu/luLandDet.jsp?isNoScr=script&mode=search&selGbn=umd&pnu='+lot.pnu :
+      'https://www.eum.go.kr/';
+    appendLink(usePlan,'토지이용계획 ↗');
+  }
   const sourceURL=matchingParcel(lot)?.properties?.source_url;
   if (typeof sourceURL==='string' && sourceURL.startsWith('https://gris.gg.go.kr/map/main/grisMapView.do?')) appendLink(sourceURL,'공식 지적도 ↗');
   if (sale) {
-    card.querySelector('dl').remove();
+    content.querySelector(':scope > dl').remove();
     if (lot.publicSale) {
       card.querySelector('.full-name').textContent=lot.road_address+' · '+lot.name;
       card.querySelector('.schedule-full').append(document.createElement('br'),'계약 가능 여부는 LH 원문에서 확인하세요.');
@@ -427,8 +485,11 @@ function createCard(lot) {
       return card;
     }
     if (lot.curatedSale) {
-      card.querySelector('.schedule-full').append(document.createElement('br'), '면적 '+lot.area+'㎡ · 평당 약 '+Math.round(lot.min_price/(lot.area/3.305785)/10000)+'만원 · '+lot.category+' · 감정가 '+money(lot.appraisal)+' (매도인 주장). 건축·도로·상하수도·전기·인터넷 확인 필요.');
-      appendLink(lot.url,'직거래 매물 원문 ↗');
+      const summary=card.querySelector('.schedule-full');
+      if (lot.area>0) summary.append(document.createElement('br'),'평당 약 '+Math.round(lot.min_price/(lot.area/3.305785)/10000)+'만원');
+      if (lot.appraisal>0) summary.append(document.createElement('br'),'매도인 표기 감정가 '+money(lot.appraisal));
+      if (lot.listing_checked_at) summary.append(document.createElement('br'),'원문 호가 확인 '+lot.listing_checked_at+' · 거래 가능 여부는 원문 문의');
+      appendLink(lot.url,'매물 원문 ↗');
       return card;
     }
     appendLink(lot.url,'등록한 매물 원문 ↗');
@@ -463,7 +524,7 @@ function createCard(lot) {
   const fields=[['물건번호',lot.lot_id],['면적 기준',lot.property_type==='주택' ? '건물 면적 · 지분 여부 확인' : '토지 면적 · 지분 여부 확인'],
     ['예상 운전 시간',route ? '약 '+driveMinutes(route)+' · '+routeTimeFormat.format(Date.parse(route.checked_at))+' 계산 (힐스테이트서천 인근 도로 기준)' : lot.property_type==='토지' ? '미확인' : '토지 시범 적용 중'],
     ['진입도로',lot.road],['상수도 / 하수도',(lot.water || '미확인')+' / '+(lot.sewer || '미확인')],['전력계통 / 일조',(lot.grid || '미확인')+' / '+(lot.sunlight || '미확인')]];
-  const dl=card.querySelector('dl');
+  const dl=content.querySelector(':scope > dl');
   if (lot.road_address) fields.unshift(['도로명주소',lot.road_address]);
   if (lot.location_source_url && lot.geocode_source) fields.push(['위치 확인 근거',lot.geocode_source]);
   fields.forEach(([label,value])=>{const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=value ?? '미확인';dl.append(dt,dd);});
@@ -477,9 +538,14 @@ function render({preserveMap=false,keepMapView=false}={}) {
   visibleLots=scopeRows(filtered);
   const mapped=filtered.filter(isMappable).length;
   const publicSales=currentPublicSales(Date.now());
-  const savedCount=[...lots,...personalSales,...publicSales].filter(savedLot).length;
+  const privateSales=currentPrivateSales();
+  const savedCount=[...lots,...personalSales,...publicSales,...privateSales].filter(savedLot).length;
   const saleOnly=$('market').value==='sale';
-  $('saleTools').hidden=!saleOnly;
+  $('saleTools').hidden=!saleOnly || workshopMode;
+  $('workshopTools').hidden=!workshopMode;
+  $('workshopFilter').setAttribute('aria-pressed',String(workshopMode));
+  $('sort').querySelector('[value="workshop"]').hidden=!workshopMode;
+  $('kind').disabled=workshopMode;
   const ranges=selectedPriceRanges(priceSelection);
   $('showPublicSales').hidden=!publicSales.length || publicSales.some(lot=>matchesPrice(lot,ranges));
   $('count').textContent=visibleLots.length;
@@ -504,10 +570,10 @@ function render({preserveMap=false,keepMapView=false}={}) {
   if (!visibleLots.some(lot=>recordKey(lot)===selectedKey)) selectedKey=null;
   if (!visibleLots.length) {
     const message=document.createElement('div');message.className='empty';
-    const title=loading ? '매물을 불러오고 있어요.' : !saleOnly && loadFailed && !lots.length ? '데이터를 불러오지 못했어요.' : scope==='saved' && !savedCount ? '마음에 드는 매물을 모아보세요.' : saleOnly && !personalSales.length && !publicSales.length ? '저장한 매매 매물이 없어요.' : '조건에 맞는 매물이 없어요.';
+    const title=loading ? '매물을 불러오고 있어요.' : !saleOnly && loadFailed && !lots.length ? '데이터를 불러오지 못했어요.' : scope==='saved' && !savedCount ? '마음에 드는 매물을 모아보세요.' : saleOnly && !personalSales.length && !publicSales.length && !privateSales.length ? '저장한 매매 매물이 없어요.' : '조건에 맞는 매물이 없어요.';
     const copy=scope==='saved' && !savedCount ? '매물의 하트를 누르면 여기에 저장돼요.' : !saleOnly && loadFailed && !lots.length ? '수집 현황에서 새로고침해 주세요.' : driveOnly ? '예상 시간이 계산된 토지만 차량 30분 필터에 표시돼요.' : '검색어나 필터를 조금 바꿔보세요.';
     message.innerHTML=icon(scope==='saved' ? 'heart' : 'search')+'<strong>'+title+'</strong>'+copy;
-    if (saleOnly ? personalSales.length || publicSales.length : lots.length || personalSales.length || publicSales.length) {
+    if (workshopMode || lots.length || personalSales.length || publicSales.length || privateSales.length) {
       const reset=document.createElement('button');reset.type='button';
       reset.textContent=searchBounds ? '지도 범위 해제' : scope==='saved' ? '전체 매물 보기' : '조건 초기화';
       reset.addEventListener('click',searchBounds ? clearSearchArea : resetFilters);
@@ -524,10 +590,17 @@ function render({preserveMap=false,keepMapView=false}={}) {
   updateSelection();
 }
 
-function resetFilters() {
-  $('search').value='';priceSelection=defaultPriceSelection();$('kind').value='all';$('market').value='all';
-  $('location').value='all'; $('sort').value='location'; $('excludeShares').checked=false;
+function resetFilters({workshop=false}={}) {
+  workshopMode=workshop;
+  $('buildingLandOnly').checked=false;
+  $('search').value='';priceSelection=workshop ? {bands:[],cap:WORKSHOP_START_PRICE} : defaultPriceSelection();
+  $('kind').value=workshop ? '토지' : 'all';$('market').value='all';
+  $('location').value='all'; $('sort').value=workshop ? 'workshop' : 'location'; $('excludeShares').checked=workshop;
   scheduleFilters=defaultSchedule();driveOnly=false;searchBounds=null;scope='all';selectedKey=null;page=1;render();$('listScroll').scrollTop=0;
+}
+function setWorkshopMode(workshop) {
+  if (workshop && mobileLayout.matches) setView('list');
+  resetFilters({workshop});
 }
 function clearSearchArea() {
   searchBounds=null;selectedKey=null;page=1;render();$('listScroll').scrollTop=0;
@@ -626,7 +699,10 @@ async function load() {
 }
 document.querySelector('.skip-link').addEventListener('click',event=>{event.preventDefault();setView('list');$('resultsHeading').focus();});
 $('refresh').addEventListener('click',load);
-$('reset').addEventListener('click',resetFilters);
+$('reset').addEventListener('click',()=>resetFilters());
+$('workshopFilter').addEventListener('click',()=>{
+  setWorkshopMode(!workshopMode);
+});
 $('driveFilter').addEventListener('click',()=>{
   driveOnly=!driveOnly;selectedKey=null;page=1;render();$('listScroll').scrollTop=0;
 });
@@ -641,7 +717,7 @@ $('previous').addEventListener('click',()=>{page=Math.max(1,page-1);render({pres
 $('next').addEventListener('click',()=>{page+=1;render({preserveMap:true});$('listScroll').scrollTop=0;});
 let searchTimer;
 $('search').addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>{selectedKey=null;page=1;render();$('listScroll').scrollTop=0;},180);});
-['market','kind','location','sort','excludeShares'].forEach(id=>$(id).addEventListener('change',()=>{
+['market','kind','location','sort','excludeShares','buildingLandOnly'].forEach(id=>$(id).addEventListener('change',()=>{
   selectedKey=null;page=1;
   if (id==='market' && $('market').value==='sale' && mobileLayout.matches) setView('list');
   render();$('listScroll').scrollTop=0;
@@ -672,15 +748,22 @@ function openSaleForm(lot) {
   form.elements.address.value=lot?.address || '';
   form.elements.price.value=lot?.min_price || '';
   form.elements.url.value=lot?.url || '';
+  form.elements.category.value=lot?.category || '';
+  form.elements.area.value=lot?.area || '';
+  updateSaleLandFields();
   $('saleError').hidden=true;
   $('saleDialog').showModal();
 }
-$('addSale').addEventListener('click',()=>openSaleForm());
+function updateSaleLandFields() {
+  $('saleLandFields').hidden=$('saleForm').elements.kind.value!=='토지';
+}
+$('saleForm').elements.kind.addEventListener('change',updateSaleLandFields);
+['addSale','addWorkshopSale'].forEach(id=>$(id).addEventListener('click',()=>openSaleForm()));
 $('saleForm').addEventListener('submit',event=>{
   event.preventDefault();
-  const {kind,address,price,url}=event.currentTarget.elements;
+  const {kind,address,price,url,category,area}=event.currentTarget.elements;
   const lot=normalizeSale({lot_id:editingSale?.lot_id || 'sale:'+crypto.randomUUID(),
-    property_type:kind.value,address:address.value,min_price:price.value,url:url.value});
+    property_type:kind.value,address:address.value,min_price:price.value,url:url.value,category:category.value,area:area.value});
   const next=lot && (editingSale ? personalSales.map(item=>item.lot_id===lot.lot_id ? lot : item) : [...personalSales,lot]);
   if (!next || !storeSales(next)) {
     $('saleError').textContent=next ? '브라우저 저장 공간을 사용할 수 없어요.' : '경기도 주소, 10억원 이하 가격과 웹 원문 링크를 확인해 주세요.';
@@ -808,4 +891,5 @@ if (!map) {
   $('viewToggle').hidden=true;
   if (mobileLayout.matches) setView('list');
 }
+if (new URLSearchParams(location.search).get('workshop')==='1') setWorkshopMode(true);
 load();

@@ -42,13 +42,138 @@
       "lot_id": "sale:daangn-4805449",
       "name": "갈천리 51 대지",
       "property_type": "토지",
-      "address": "경기도 화성시 향남읍 갈천리 51",
-      "min_price": 120000000,
+      "address": "경기도 화성시 만세구 향남읍 갈천리 51",
+      "min_price": 105000000,
       "area": 361,
       "category": "대지",
-      "appraisal": 150000000,
+      "listing_source": "당근 직거래",
       "url": "https://realty.daangn.com/articles/4805449",
-      "status": "판매 여부 미확인"
+      "listing_checked_at": "2026-11-30",
+      "workshop_notes": {
+        "building": "정온 관리구역으로 안내",
+        "road": "51-2 도로 필지 함께 매각"
+      },
+      "route_reference": {
+        "minutes": 22,
+        "basis": "인근 도로",
+        "checked_at": "2026-11-29T20:00:00+09:00"
+      },
+      "appraisal": 150000000,
+      "road_address": "경기도 화성시 만세구 향남읍 갈천웃말길 51-11"
+    },
+    {
+      "lot_id": "sale:daangn-4872740",
+      "name": "장안면 덕다리 전",
+      "property_type": "토지",
+      "address": "경기도 화성시 만세구 장안면 덕다리",
+      "min_price": 80000000,
+      "area": 823.1,
+      "category": "전",
+      "listing_source": "당근 중개 매물",
+      "url": "https://realty.daangn.com/articles/4872740",
+      "listing_checked_at": "2026-11-30",
+      "workshop_notes": {
+        "building": "계획·생산관리지역과 정온 관리구역으로 안내",
+        "road": "약 3.2m 포장도로에 접한다고 안내"
+      },
+      "route_reference": {
+        "minutes": 38,
+        "basis": "마을 입구",
+        "checked_at": "2026-11-29T20:00:00+09:00"
+      }
+    },
+    {
+      "lot_id": "sale:daangn-3614460",
+      "name": "삼죽면 내장리 전",
+      "property_type": "토지",
+      "address": "경기도 안성시 삼죽면 내장리",
+      "min_price": 50000000,
+      "area": 293,
+      "category": "전",
+      "listing_source": "당근 중개 매물",
+      "url": "https://realty.daangn.com/articles/3614460",
+      "listing_checked_at": "2026-11-30",
+      "workshop_notes": {
+        "building": "관리지역으로 안내"
+      },
+      "route_reference": {
+        "minutes": 49,
+        "basis": "인근 정류장",
+        "checked_at": "2026-11-29T20:00:00+09:00"
+      }
+    },
+    {
+      "lot_id": "sale:daangn-3610018",
+      "name": "죽산면 당목리 전",
+      "property_type": "토지",
+      "address": "경기도 안성시 죽산면 당목리 990",
+      "min_price": 94000000,
+      "area": 872.7,
+      "category": "전",
+      "listing_source": "당근 직거래",
+      "url": "https://realty.daangn.com/articles/3610018",
+      "listing_checked_at": "2026-11-30",
+      "workshop_notes": {
+        "building": "계획관리지역으로 안내",
+        "road": "농로에 접한다고 안내. 990·996 두 필지"
+      },
+      "route_reference": {
+        "minutes": 56,
+        "basis": "인근 도로",
+        "checked_at": "2026-11-29T20:00:00+09:00"
+      },
+      "multiple_parcels": true
+    },
+    {
+      "lot_id": "sale:daangn-4513585",
+      "name": "양감면 용소리 대지",
+      "property_type": "토지",
+      "address": "경기도 화성시 만세구 양감면 용소리",
+      "min_price": 210000000,
+      "area": 524,
+      "category": "대지",
+      "listing_source": "당근 중개 매물",
+      "url": "https://realty.daangn.com/articles/4513585",
+      "listing_checked_at": "2026-11-30",
+      "workshop_notes": {
+        "building": "계획관리지역·성장관리계획구역으로 안내",
+        "road": "포장도로에 접한다고 안내"
+      }
+    },
+    {
+      "lot_id": "sale:daangn-3158498",
+      "name": "매송면 야목리 전",
+      "property_type": "토지",
+      "address": "경기도 화성시 효행구 매송면 야목리",
+      "min_price": 140000000,
+      "area": 330.6,
+      "category": "전",
+      "listing_source": "당근 중개 매물",
+      "url": "https://realty.daangn.com/articles/3158498",
+      "listing_checked_at": "2026-11-30",
+      "workshop_notes": {
+        "building": "도시지역으로 안내",
+        "road": "도로 접합과 차량 진입 가능으로 안내"
+      }
+    },
+    {
+      "lot_id": "sale:daangn-5163299",
+      "name": "향남읍 구문천리 대지",
+      "property_type": "토지",
+      "address": "경기도 화성시 만세구 향남읍 구문천리",
+      "min_price": 198000000,
+      "area": 438,
+      "category": "대지",
+      "listing_source": "당근 중개 매물",
+      "url": "https://realty.daangn.com/articles/5163299",
+      "listing_checked_at": "2026-11-30",
+      "workshop_notes": {
+        "building": "자연녹지지역으로 안내"
+      }
     }
+  ],
+  "workshop_exclusions": [
+    "2026-04514-001",
+    "2026-1100-062641"
   ]
 }
