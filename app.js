@@ -660,6 +660,7 @@ function updateSummary() {
 async function load() {
   if (loading) return;
   loading=true; $('refresh').disabled=true; $('refresh').textContent='확인 중…';
+  $('list').setAttribute('aria-busy','true');
   const [auctions,parcels,driving,verified,directSales]=await Promise.allSettled([
     readJSON('./data/auctions.json'),readJSON('./data/parcels.geojson'),
     readJSON('./data/driving.json'),readJSON('./data/verified-locations.json'),readJSON('./data/direct-sales.json')
@@ -891,5 +892,5 @@ if (!map) {
   $('viewToggle').hidden=true;
   if (mobileLayout.matches) setView('list');
 }
-if (new URLSearchParams(location.search).get('workshop')==='1') setWorkshopMode(true);
 load();
+if (new URLSearchParams(location.search).get('workshop')==='1') setWorkshopMode(true);
