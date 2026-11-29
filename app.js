@@ -6,13 +6,21 @@ const money = value => Number(value).toLocaleString('ko-KR') + '원';
 const compactMoney = value => {
   const n = Number(value);
   if (!Number.isFinite(n)) return '가격 미확인';
-  if (n >= 100000000) return Math.floor(n / 100000000) + '억' + (n % 100000000 ? ' ' + Math.round(n % 100000000 / 10000).toLocaleString('ko-KR') + '만' : '');
+  if (n >= 100000000) {
+    const man=Math.floor(n % 100000000 / 10000);
+    return Math.floor(n / 100000000)+'억'+(man ? ' '+man.toLocaleString('ko-KR')+'만' : '');
+  }
   return n >= 10000 ? Number((n / 10000).toFixed(1)).toLocaleString('ko-KR') + '만' : n.toLocaleString('ko-KR') + '원';
 };
 const shortAddress = lot => String(lot.address || lot.name || '').replace(/^경기도\s*/, '');
 const areaText = value => Number.isFinite(Number(value)) && value != null && value!=='' ? Number(value).toLocaleString('ko-KR',{maximumFractionDigits:2}) + '㎡' : '면적 미확인';
 const icon = name => '<svg class="icon" aria-hidden="true"><use href="#icon-' + name + '"/></svg>';
-let scope = 'all', saved = new Set(), toastTimer, priceCap=100000000, mapNeedsFit=false, searchBounds=null;
+const DEFAULT_PRICE_CAP=100000000, MAX_PRICE=1000000000;
+let scope = 'all', saved = new Set(), toastTimer, priceCap=DEFAULT_PRICE_CAP, priceFloor=0, draftPriceFloor=0, mapNeedsFit=false, searchBounds=null;
+function priceRangeLabel(floor,cap) {
+  const upper=compactMoney(cap);
+  return (floor ? compactMoney(floor)+' 초과~' : '')+upper+(upper.endsWith('원') ? '' : '원')+' 이하';
+}
 const mobileLayout=window.matchMedia('(max-width:640px)');
 const BASE_ROAD=[37.238128,127.075942];
 let driveOnly=false, driveRoutes={};
@@ -139,7 +147,7 @@ function chooseRows() {
   const query = $('search').value.trim().toLocaleLowerCase('ko-KR');
   const kind = $('kind').value, precision = $('location').value, sort=$('sort').value;
   const now=Date.now();
-  const rows = filterLotsBySchedule(lots,scheduleFilters,now,priceCap).filter(lot => lot.min_price <= priceCap &&
+  const rows = filterLotsBySchedule(lots,scheduleFilters,now,priceCap,priceFloor).filter(lot =>
     inSearchArea(lot) && (!driveOnly || driveSeconds(lot)<=1800) &&
     (kind === 'all' || lot.property_type === kind) &&
     (precision === 'all' || precision === 'exact' && ['exact','parcel'].includes(locationType(lot)) || precision === locationType(lot)) &&
@@ -368,8 +376,7 @@ function render({preserveMap=false,keepMapView=false}={}) {
   $('searchArea').classList.toggle('active',Boolean(searchBounds));
   $('savedButton').setAttribute('aria-pressed',String(scope==='saved'));
   document.querySelectorAll('[data-scope]').forEach(button=>{button.classList.toggle('active',button.dataset.scope===scope);button.setAttribute('aria-pressed',String(button.dataset.scope===scope));});
-  const priceText=compactMoney(priceCap);
-  $('priceFilterLabel').textContent=priceText+(priceText.endsWith('원') ? '' : '원')+' 이하';
+  $('priceFilterLabel').textContent=priceRangeLabel(priceFloor,priceCap);
   updateScheduleLabel();
   const pages=Math.max(1,Math.ceil(visibleLots.length/PAGE_SIZE));page=Math.min(page,pages);
   $('pageInfo').textContent=page+' / '+pages+'페이지';$('previous').disabled=page<=1;$('next').disabled=page>=pages;
@@ -398,7 +405,7 @@ function render({preserveMap=false,keepMapView=false}={}) {
 }
 
 function resetFilters() {
-  $('search').value=''; priceCap=100000000; $('kind').value='all';
+  $('search').value='';priceCap=DEFAULT_PRICE_CAP;priceFloor=0;$('kind').value='all';
   $('location').value='all'; $('sort').value='location'; $('excludeShares').checked=false;
   scheduleFilters=defaultSchedule();driveOnly=false;searchBounds=null;scope='all';selectedKey=null;page=1;render();$('listScroll').scrollTop=0;
 }
@@ -442,6 +449,13 @@ function updateSummary() {
   $('parcelStatus').className='muted' + (report?.status==='provider_error' || parcelLoadFailed ? ' warn' : '');
   const routing=lots.filter(lot=>driveRoute(lot));
   $('geoStatus').textContent='토지 '+lots.filter(lot=>lot.property_type==='토지').length+'건 중 '+routing.length+'건에 예상 운전 시간이 있습니다. 30분 이내 '+routing.filter(lot=>driveSeconds(lot)<=1800).length+'건.';
+  const bands=currentData?.collection?.price_bands || [];
+  $('priceCoverage').hidden=!bands.length;
+  $('priceSummary').replaceChildren(...bands.map(band=>{
+    const item=document.createElement('li');
+    item.textContent=priceRangeLabel(band.floor,band.cap)+' · '+band.lots+'건 · '+(band.complete ? '설정한 조회 범위 확인 완료' : '일부 조회');
+    return item;
+  }));
   const focus=Object.entries(currentData?.collection?.focus_regions || {});
   $('focusCoverage').hidden=!focus.length;
   $('focusSummary').replaceChildren(...focus.map(([city,info])=>{
@@ -457,7 +471,7 @@ async function load() {
   if (driving.status==='fulfilled' && driving.value?.routes && typeof driving.value.routes==='object') driveRoutes=driving.value.routes;
   if (auctions.status==='fulfilled' && Array.isArray(auctions.value?.items)) {
     currentData=auctions.value;
-    auctionItems=currentData.items.filter(lot=>lot && lot.address && Number.isFinite(lot.min_price) && lot.min_price>0 && lot.min_price<=100000000);
+    auctionItems=currentData.items.filter(lot=>lot && lot.address && Number.isFinite(lot.min_price) && lot.min_price>0 && lot.min_price<=MAX_PRICE);
     lastScheduleCheck=Date.now();
     lots=groupLots(auctionItems,lastScheduleCheck);
     page=1;
@@ -508,15 +522,32 @@ $('viewToggle').addEventListener('click',()=>setView(document.body.dataset.view=
 $('previewOpen').addEventListener('click',()=>{setView('list');if (selectedKey) revealCard(selectedKey);});
 const showInfo=()=>$('infoDialog').showModal();
 ['infoButton','statusButton','legendInfo'].forEach(id=>$(id).addEventListener('click',showInfo));
-$('filterButton').addEventListener('click',()=>{$('price').value=String(priceCap);$('filterDialog').showModal();$('price').focus();updatePricePresets();});
+$('filterButton').addEventListener('click',()=>{
+  $('price').value=String(priceCap);draftPriceFloor=priceFloor;updatePricePresets();
+  $('filterDialog').showModal();
+  ($('filterDialog').querySelector('.price-presets button.active') || $('price')).focus();
+});
 document.querySelectorAll('[data-close]').forEach(button=>button.addEventListener('click',()=>button.closest('dialog').close()));
 document.querySelectorAll('dialog').forEach(dialog=>dialog.addEventListener('click',event=>{if (event.target===dialog) {const rect=dialog.getBoundingClientRect();if (event.clientX<rect.left || event.clientX>rect.right || event.clientY<rect.top || event.clientY>rect.bottom) dialog.close();}}));
-function updatePricePresets() {document.querySelectorAll('[data-price]').forEach(button=>button.classList.toggle('active',button.dataset.price===$('price').value));}
-document.querySelectorAll('[data-price]').forEach(button=>button.addEventListener('click',()=>{$('price').value=button.dataset.price;updatePricePresets();}));
-$('price').addEventListener('input',updatePricePresets);
+function draftPriceCap() {
+  const value=$('price').value;
+  return value==='' ? DEFAULT_PRICE_CAP : Math.max(0,Math.min(MAX_PRICE,Math.floor(Number(value)||0)));
+}
+function updatePricePresets() {
+  const cap=draftPriceCap();
+  document.querySelectorAll('[data-price]').forEach(button=>{
+    const active=Number(button.dataset.price)===cap && Number(button.dataset.floor || 0)===draftPriceFloor;
+    button.classList.toggle('active',active);
+    button.setAttribute('aria-pressed',String(active));
+  });
+  $('priceDraftLabel').textContent=priceRangeLabel(draftPriceFloor,cap);
+}
+document.querySelectorAll('[data-price]').forEach(button=>button.addEventListener('click',()=>{
+  $('price').value=button.dataset.price;draftPriceFloor=Number(button.dataset.floor || 0);updatePricePresets();
+}));
+$('price').addEventListener('input',()=>{draftPriceFloor=0;updatePricePresets();});
 function applyPrice() {
-  const input=$('price');
-  priceCap=input.value==='' ? 100000000 : Math.max(0,Math.min(100000000,Number(input.value)||0));
+  priceCap=draftPriceCap();priceFloor=draftPriceFloor;
   selectedKey=null;page=1;render();updatePricePresets();$('filterDialog').close('applied');$('listScroll').scrollTop=0;
 }
 $('applyPrice').addEventListener('click',applyPrice);

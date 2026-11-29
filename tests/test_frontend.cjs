@@ -126,6 +126,21 @@ test('the price cap and schedule both apply before picking a matching round',()=
   assert.deepEqual(filterLotsBySchedule(lots,{phase:'upcoming',to:'2026-11-16'},scheduleNow-1,40000000),[]);
 });
 
+test('price bands pick the matching auction round even without a schedule filter',()=>{
+  const lots=groupLots([
+    {...round,condition_id:'first',min_price:300000000,pnu:'verified',location_precision:'parcel'},
+    {...round,condition_id:'second',min_price:100000000,bid_end:'202611171700'},
+    {...round,condition_id:'third',min_price:1000000000,bid_end:'202611181700'}
+  ],scheduleNow);
+  const low=filterLotsBySchedule(lots,{},scheduleNow,100000000);
+  assert.equal(low[0].condition_id,'second');
+  assert.equal(low[0].pnu,'verified');
+  assert.equal(filterLotsBySchedule(lots,{},scheduleNow,300000000,100000000)[0].condition_id,'first');
+  assert.deepEqual(filterLotsBySchedule(lots,{},scheduleNow,500000000,300000000),[]);
+  assert.equal(filterLotsBySchedule(lots,{},scheduleNow,1000000000,500000000)[0].condition_id,'third');
+  assert.equal(filterLotsBySchedule(lots,{},scheduleNow,1000000000)[0].condition_id,'first');
+});
+
 test('driving estimates only match current verified single-parcel land coordinates',()=>{
   const {routeEstimate}=require('../app-data.js');
   const pnu='4146311000108010000', point=[37.238128,127.075942];

@@ -40,16 +40,19 @@
     const time=bidTimestamp(basis==='start' ? lot.bid_start : lot.bid_end);
     return Number.isFinite(time) && (!from || time>=dateTimestamp(from)) && (!to || time<dateTimestamp(to)+DAY);
   }
-  function filterLotsBySchedule(lots,filters={},now=Date.now(),maxPrice=Infinity) {
-    if ((!filters.phase || filters.phase==='all') && !filters.from && !filters.to) return lots;
+  function filterLotsBySchedule(lots,filters={},now=Date.now(),maxPrice=Infinity,minPrice=0) {
+    const scheduleActive=Boolean((filters.phase && filters.phase!=='all') || filters.from || filters.to);
+    if (!scheduleActive && maxPrice===Infinity && minPrice===0) return lots;
+    const withinBudget=round=>round.min_price>minPrice && round.min_price<=maxPrice;
     return lots.flatMap(lot=>{
+      if (!scheduleActive && withinBudget(lot)) return [lot];
       const rounds=Array.isArray(lot.rounds) && lot.rounds.length ? lot.rounds : [lot];
-      const matching=rounds.filter(round=>round.min_price<=maxPrice && matchesSchedule(round,filters,now));
+      const matching=rounds.filter(round=>withinBudget(round) && (!scheduleActive || matchesSchedule(round,filters,now)));
       if (!matching.length) return [];
       const chosen=groupLots(matching,now)[0];
       const location={};
       ['pnu','lat','lng','location_precision'].forEach(field=>{if (lot[field]!=null) location[field]=lot[field];});
-      return [{...chosen,...location,rounds,matching_round_count:matching.length}];
+      return [{...chosen,...location,rounds,matching_round_count:scheduleActive ? matching.length : undefined}];
     });
   }
   function groupLots(items, now=Date.now()) {

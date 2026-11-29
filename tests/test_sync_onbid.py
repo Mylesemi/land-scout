@@ -57,7 +57,7 @@ class CollectorTests(unittest.TestCase):
         self.assertIsNone(out["drive_min"])
         self.assertIsNone(out["lat"])
         self.assertIsNone(out["url"])
-        for changes in ({"lowstBidPrcIndctCont": "100000001"}, {"lctnSdnm": "서울특별시"},
+        for changes in ({"lowstBidPrcIndctCont": "1000000001"}, {"lctnSdnm": "서울특별시"},
                         {"cltrUsgLclsCtgrNm": "건물"}, {"landSqms": ""}, {"cltrMngNo": ""},
                         {"dspsMthodCd": "0002"}, {"dspsMthodCd": ""}, {"lowstBidPrcIndctCont": "비공개", "frstBidPrc": "90000000"}):
             bad = dict(row, **changes)
@@ -100,6 +100,22 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual(rows, [])
         self.assertTrue(report["partial"])
         self.assertFalse(report["focus_regions"]["용인시"]["complete"])
+
+    def test_price_band_rejects_provider_rows_outside_open_lower_closed_upper_bound(self):
+        base = {"dspsMthodCd": "0001", "landSqms": "100", "onbidCltrNm": "경기도 용인시 기흥구 서천동 101",
+                "cltrUsgLclsCtgrNm": "토지", "lctnSdnm": "경기도"}
+        prices = (100_000_000, 100_000_001, 300_000_000, 300_000_001, 1_000_000_000, 1_000_000_001)
+        items = [dict(base, cltrMngNo=str(price), lowstBidPrcIndctCont=str(price)) for price in prices]
+
+        def fetch(mode, page, district):
+            if mode == "Y":
+                return "00", "", {"body": {"totalCount": 0, "items": []}}, "json"
+            return "00", "", {"body": {"items": items}}, "json"
+
+        for band, expected in zip(sync_onbid.PRICE_BANDS, ([prices[0]], list(prices[1:3]), [prices[3]], [prices[4]])):
+            rows, report = sync_onbid.collect(fetch, 2, 1, 4, {}, band)
+            self.assertEqual([row["min_price"] for row in rows], expected)
+            self.assertFalse(report["partial"])
 
 if __name__ == "__main__":
     unittest.main()

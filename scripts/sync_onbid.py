@@ -8,6 +8,9 @@ from location_utils import candidate_pnu, parcel_address
 BASE = "https://apis.data.go.kr/B010003/OnbidRlstListSrvc2/getRlstCltrList2"
 DEST = Path("data/auctions.json")
 PAGE_SIZE = 100
+PRICE_BANDS = ((0, 100_000_000), (100_000_000, 300_000_000),
+               (300_000_000, 500_000_000), (500_000_000, 1_000_000_000))
+MAX_PRICE = PRICE_BANDS[-1][1]
 FOCUS_REGIONS = {
     "용인시": ("용인시", "용인시 기흥구", "용인시 수지구", "용인시 처인구"),
     "수원시": ("수원시", "수원시 영통구", "수원시 권선구", "수원시 팔달구", "수원시 장안구"),
@@ -49,10 +52,13 @@ def extract(payload, fmt):
         items = [items]
     return items if isinstance(items, list) else []
 
-def request(endpoint, key, prpt, pvct, page, district):
+def request(endpoint, key, prpt, pvct, page, district, price_band):
+    floor, cap = price_band
     params = {"serviceKey": key, "pageNo": str(page), "numOfRows": str(PAGE_SIZE),
               "prptDivCd": prpt, "pvctTrgtYn": pvct, "resultType": "json",
-              "dspsMthodCd": "0001", "lctnSdnm": "경기도", "lowstBidPrcEnd": "100000000"}
+              "dspsMthodCd": "0001", "lctnSdnm": "경기도", "lowstBidPrcEnd": str(cap)}
+    if floor:
+        params["lowstBidPrcStart"] = str(floor + 1)
     if district:
         params["lctnSggnm"] = district
     url = endpoint + ("&" if "?" in endpoint else "?") + urllib.parse.urlencode(params)
@@ -139,7 +145,7 @@ def normalize(row):
     if region.strip() not in ("경기도", "경기"):
         rejection_counts["not_gyeonggi"] += 1
         return None
-    if price > 100_000_000:
+    if price > MAX_PRICE:
         rejection_counts["over_budget"] += 1
         return None
     named_lot = parcel_address(name)
@@ -162,7 +168,20 @@ def matches_district(row, district):
     return row["address"].split()[1:1 + len(district.split())] == district.split()
 
 
-def collect(fetch, province_pages, district_pages, budget, focus_regions=FOCUS_REGIONS):
+def reported_total(payload, fmt):
+    if fmt == "xml":
+        value = payload.findtext(".//totalCount")
+    else:
+        envelope = payload.get("response", payload)
+        body = envelope.get("body") if isinstance(envelope, dict) else None
+        value = body.get("totalCount") if isinstance(body, dict) else None
+    text = str(value).strip()
+    return int(text) if text.isascii() and text.isdecimal() else None
+
+
+def collect(fetch, province_pages, district_pages, budget, focus_regions=FOCUS_REGIONS,
+            price_band=PRICE_BANDS[0]):
+    floor, cap = price_band
     districts = [district for scope in focus_regions.values() for district in scope]
     stages = ([""], districts)
     states = {
@@ -198,23 +217,31 @@ def collect(fetch, province_pages, district_pages, budget, focus_regions=FOCUS_R
                         state["status"] = "complete"
                         continue
                     if result not in ("00", "0"):
-                        if not district:
+                        if not district and successful == 0:
                             raise RuntimeError(f"Onbid rejected the province query ({result} {message})")
                         state["status"] = "error"
                         continue
                     items = extract(payload, fmt)
+                    total = reported_total(payload, fmt)
                     if not items:
-                        if not district:
+                        if total is not None and total <= (page - 1) * PAGE_SIZE:
+                            successful += 1
+                            state["status"] = "complete"
+                            continue
+                        if not district and successful == 0:
                             raise RuntimeError("Onbid reported success with an unrecognized item format")
                         state["status"] = "error"
                         continue
                     successful += 1
                     for item in items:
                         row = normalize(item)
-                        if row and (not district or matches_district(row, district)):
+                        if row and floor < row["min_price"] <= cap and (not district or matches_district(row, district)):
                             records[row["lot_id"], row["condition_id"]] = row
                             state["seen_lots"].add(row["lot_id"])
-                    if len(items) < PAGE_SIZE:
+                    if total is not None and total >= len(items):
+                        if total <= page * PAGE_SIZE:
+                            state["status"] = "complete"
+                    elif len(items) < PAGE_SIZE:
                         state["status"] = "complete"
 
     province_lots = states["", "N"]["seen_lots"] | states["", "Y"]["seen_lots"]
@@ -254,11 +281,43 @@ def main():
     district_pages = min(max(int(os.getenv("ONBID_DISTRICT_PAGES", "2")), 1), 10)
     budget = min(max(int(os.getenv("ONBID_REQUEST_BUDGET", "48")), 2), 100)
 
-    def fetch(mode, page, district):
-        time.sleep(0.25)
-        return request(endpoint, key, codes, mode, page, district)
+    high_focus = {city: (city,) for city in FOCUS_REGIONS}
+    records = {}
+    reports = []
+    for index, band in enumerate(PRICE_BANDS):
+        def fetch(mode, page, district):
+            time.sleep(0.25)
+            return request(endpoint, key, codes, mode, page, district, band)
 
-    rows, collection = collect(fetch, province_pages, district_pages, budget)
+        pages, area_pages, allowance, regions = (
+            (province_pages, district_pages, budget, FOCUS_REGIONS) if index == 0 else (2, 1, 12, high_focus)
+        )
+        print(f"Collecting prices above {band[0]} up to {band[1]}", flush=True)
+        try:
+            rows, report = collect(fetch, pages, area_pages, allowance, regions, band)
+        except RuntimeError as exc:
+            if index == 0:
+                raise
+            print(f"Price band {band} interrupted: {exc}", flush=True)
+            rows, report = [], {"requests": None, "successful_pages": None, "partial": True,
+                                "focus_regions": {}, "rejected": {}}
+        reports.append(report)
+        for row in rows:
+            records[row["lot_id"], row["condition_id"]] = row
+
+    rows = list(records.values())
+    collection = {
+        "requests": sum(report["requests"] or 0 for report in reports),
+        "successful_pages": sum(report["successful_pages"] or 0 for report in reports),
+        "partial": any(report["partial"] for report in reports),
+        "focus_regions": reports[0]["focus_regions"],
+        "price_bands": [
+            {"floor": floor, "cap": cap, "complete": not report["partial"],
+             "lots": len({row["lot_id"] for row in rows if floor < row["min_price"] <= cap})}
+            for (floor, cap), report in zip(PRICE_BANDS, reports)
+        ],
+        "rejected": {key: sum(report["rejected"].get(key, 0) for report in reports) for key in REJECTIONS},
+    }
     if not rows and collection["partial"]:
         sys.exit("Incomplete collection with no confirmed items; preserving last snapshot")
     collection["matched_by_type"] = {kind: sum(row["property_type"] == kind for row in rows) for kind in ("토지", "주택")}
@@ -267,7 +326,7 @@ def main():
                 "source": "KAMCO Onbid real-estate list API", "items": rows}
     DEST.parent.mkdir(parents=True, exist_ok=True)
     DEST.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"Published {len(rows)} rounds. Focus regions:", json.dumps(collection["focus_regions"], ensure_ascii=False))
+    print(f"Published {len(rows)} rounds. Price bands:", json.dumps(collection["price_bands"], ensure_ascii=False))
 
 
 if __name__ == "__main__":
