@@ -176,6 +176,12 @@ function currentPublicSales(now) {
     return [{...item,...parsed,publicSale:true,location_precision:'exact',noticeDate:publishedSales.notice_date}];
   });
 }
+function currentPrivateSales() {
+  return (publishedSales?.private_items || []).flatMap(item=>{
+    const parsed=normalizeSale(item);
+    return parsed ? [locateSale({...item,...parsed,curatedSale:true})] : [];
+  });
+}
 const isMappable = lot => showMapPosition(locationType(lot),$('location').value);
 
 function applyVerifiedPoint(lot,locations) {
@@ -213,7 +219,7 @@ function chooseRows() {
   const now=Date.now();
   const market=$('market').value, priceRanges=selectedPriceRanges(priceSelection);
   const auctions=market==='sale' ? [] : filterLotsBySchedule(lots,scheduleFilters,now,priceRanges);
-  const sales=market==='auction' ? [] : [...personalSales.map(locateSale),...currentPublicSales(now)].filter(lot=>matchesPrice(lot,priceRanges));
+  const sales=market==='auction' ? [] : [...personalSales.map(locateSale),...currentPublicSales(now),...currentPrivateSales()].filter(lot=>matchesPrice(lot,priceRanges));
   const rows = [...auctions,...sales].filter(lot =>
     inSearchArea(lot) && (!driveOnly || driveSeconds(lot)<=1800) &&
     (kind === 'all' || lot.property_type === kind) &&
@@ -369,6 +375,7 @@ function renderMap(rows,recenter=true) {
 }
 function compactSchedule(lot) {
   if (lot.publicSale) return ['LH 선착순 매각',lot.noticeDate+' 공고 기준'];
+  if (lot.curatedSale) return ['직거래 탐색 후보','판매 여부 미확인'];
   if (lot.market==='sale') return ['일반 매매','직접 저장'];
   const start=bidTimestamp(lot.bid_start),end=bidTimestamp(lot.bid_end),phase=bidPhase(lot);
   const date=value=>new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'numeric',day:'numeric'}).format(value);
@@ -417,6 +424,11 @@ function createCard(lot) {
       card.querySelector('.full-name').textContent=lot.road_address+' · '+lot.name;
       card.querySelector('.schedule-full').append(document.createElement('br'),'계약 가능 여부는 LH 원문에서 확인하세요.');
       appendLink(lot.url,'LH 매각 공고 및 잔여세대 ↗');
+      return card;
+    }
+    if (lot.curatedSale) {
+      card.querySelector('.schedule-full').append(document.createElement('br'), '면적 '+lot.area+'㎡ · 평당 약 '+Math.round(lot.min_price/(lot.area/3.305785)/10000)+'만원 · '+lot.category+' · 감정가 '+money(lot.appraisal)+' (매도인 주장). 건축·도로·상하수도·전기·인터넷 확인 필요.');
+      appendLink(lot.url,'직거래 매물 원문 ↗');
       return card;
     }
     appendLink(lot.url,'등록한 매물 원문 ↗');
