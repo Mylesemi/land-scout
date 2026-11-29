@@ -195,3 +195,17 @@ test('neighborhood reference points only appear on the map when explicitly selec
   assert.equal(showMapPosition('parcel','all'),true);
   assert.equal(showMapPosition('unknown','all'),false);
 });
+
+test('personal sales keep their exact asking price and reject unsafe source links',()=>{
+  const {matchesPrice,normalizeSale}=require('../app-data.js');
+  const input={lot_id:'sale:sample',address:' 경기 화성시 병점동 100 ',property_type:'토지',
+    min_price:'300000000',url:'https://land.naver.com/'};
+  const sale=normalizeSale(input);
+  assert.equal(sale.address,'경기도 화성시 병점동 100');
+  assert.equal(sale.market,'sale');
+  assert.ok(matchesPrice(sale,[{floor:100000000,cap:300000000}]));
+  assert.ok(!matchesPrice(sale,[{floor:300000000,cap:500000000}]));
+  assert.equal(normalizeSale({...input,min_price:1000000001}),null);
+  assert.equal(normalizeSale({...input,url:'javascript:alert(1)'}),null);
+  assert.equal(normalizeSale({...input,url:'https://user:secret@example.com/'}),null);
+});

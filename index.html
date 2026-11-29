@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ffffff">
-<meta name="description" content="경기도 10억원 이하 온비드 매각 토지와 주택을 가격대별로 지도에서 살펴보세요.">
-<title>LAND SCOUT · 공매 토지·주택 탐색</title>
+<meta name="description" content="경기도 10억원 이하 온비드 공매를 살펴보고 일반 매매 관심 매물을 비교하세요.">
+<title>LAND SCOUT · 토지·주택 매물 탐색</title>
 <!-- Google Analytics 4 -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-CVFCN7ZP28"></script>
 <script>
@@ -15,10 +15,10 @@
   gtag('config', 'G-CVFCN7ZP28');
 </script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="./styles.css?v=20261129-price2">
+<link rel="stylesheet" href="./styles.css?v=20261129-sale">
 <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script defer src="./app-data.js?v=20261129-multiprice"></script>
-<script defer src="./app.js?v=20261129-multiprice"></script>
+<script defer src="./app-data.js?v=20261129-sale"></script>
+<script defer src="./app.js?v=20261129-sale"></script>
 </head>
 <body data-view="map">
 <svg class="svg-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -37,11 +37,11 @@
 <header class="app-header">
   <a class="brand" href="./" aria-label="LAND SCOUT 홈"><span class="brand-mark"><svg class="icon"><use href="#icon-pin"/></svg></span><span>LAND<span class="brand-light"> SCOUT</span><small>내 땅을 찾는 새로운 시선</small></span></a>
   <label class="search-box"><svg class="icon" aria-hidden="true"><use href="#icon-search"/></svg><span class="sr-only">주소·물건번호 검색</span><input id="search" type="search" placeholder="어느 지역의 땅을 찾으세요?" autocomplete="off"><kbd aria-hidden="true">검색</kbd></label>
-  <div class="header-actions"><a href="https://mylesemi.github.io/pmj.log/" aria-label="plog 홈으로" style="display:inline-flex;align-items:center;gap:.35rem;padding:.25rem .55rem .25rem .3rem;min-height:32px;border:1px solid #d5e5c3;border-radius:999px;background:#fffdf5;color:#173a12;font:700 13px/1 system-ui, sans-serif;text-decoration:none;white-space:nowrap;flex-shrink:0"><img src="https://mylesemi.github.io/pmj.log/assets/plog-mark.png" width="22" height="22" alt=""> plog</a><span class="service-label">토지·주택 공매 지도</span><button id="infoButton" class="icon-button" type="button" aria-label="데이터·이용 안내 열기" aria-controls="infoDialog"><span class="info-icon" aria-hidden="true">i</span></button></div>
+  <div class="header-actions"><a href="https://mylesemi.github.io/pmj.log/" aria-label="plog 홈으로" style="display:inline-flex;align-items:center;gap:.35rem;padding:.25rem .55rem .25rem .3rem;min-height:32px;border:1px solid #d5e5c3;border-radius:999px;background:#fffdf5;color:#173a12;font:700 13px/1 system-ui, sans-serif;text-decoration:none;white-space:nowrap;flex-shrink:0"><img src="https://mylesemi.github.io/pmj.log/assets/plog-mark.png" width="22" height="22" alt=""> plog</a><span class="service-label">토지·주택 매물 지도</span><button id="infoButton" class="icon-button" type="button" aria-label="데이터·이용 안내 열기" aria-controls="infoDialog"><span class="info-icon" aria-hidden="true">i</span></button></div>
 </header>
 <nav class="filter-bar" aria-label="매물 검색 조건">
-  <span class="market-label">온비드 매각 <span class="live-dot" aria-hidden="true"></span></span>
   <div class="filter-scroll">
+    <label class="filter-select market-select"><span class="sr-only">거래 방식</span><select id="market"><option value="all">거래 방식 전체</option><option value="auction">온비드 공매</option><option value="sale">일반 매매</option></select></label>
     <button id="driveFilter" class="filter-pill drive-filter" type="button" aria-pressed="false" title="힐스테이트서천 인근 도로부터 예상 운전 30분 이내">차량 30분</button>
     <label class="filter-select"><span class="sr-only">매물 종류</span><select id="kind"><option value="all">토지 + 주택</option><option value="토지">토지</option><option value="주택">주택</option></select></label>
     <button id="filterButton" class="filter-pill" type="button" aria-controls="filterDialog"><span id="priceFilterLabel">1억원 이하</span><svg class="icon" aria-hidden="true"><use href="#icon-filter"/></svg></button>
@@ -61,13 +61,18 @@
       <button class="list-area-clear" type="button" data-clear-area hidden>지도 범위 해제 <svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button>
       <div class="list-tabs" aria-label="매물 목록 범위"><button type="button" class="active" data-scope="all" aria-pressed="true">전체 <span id="allCount">—</span></button><button type="button" data-scope="mapped" aria-pressed="false">지도에 표시 <span id="mappedCount">—</span></button><button type="button" data-scope="saved" aria-pressed="false">관심 <span id="savedTabCount">0</span></button></div>
     </div>
-    <div class="list-scroll" id="listScroll"><div id="list" aria-live="polite" aria-busy="true"><p class="empty">매물을 불러오고 있어요.</p></div><nav class="pagination" aria-label="매물 목록 페이지"><button id="previous" type="button" class="secondary">이전</button><span id="pageInfo"></span><button id="next" type="button" class="secondary">다음</button></nav><p class="list-footnote">표시 일정의 최저입찰가 기준 · 일부 수집 매물<br>면적과 지분 비율은 공식 공고에서 확인하세요.</p></div>
+    <div class="list-scroll" id="listScroll"><section id="saleTools" class="sale-tools" aria-labelledby="saleToolsHeading" hidden>
+      <div><h2 id="saleToolsHeading">일반 매매 찾기</h2><button id="addSale" type="button" class="secondary">＋ 내 매물 추가</button></div>
+      <nav aria-label="외부 매매 검색"><a href="https://m.land.naver.com/map/37.238128:127.075942:12/TJ/A1" target="_blank" rel="noopener noreferrer">토지 매매 ↗</a><a href="https://m.land.naver.com/map/37.238128:127.075942:12/APT:VL:DDDGG:JWJT:SGJT:HOJT/A1" target="_blank" rel="noopener noreferrer">주택 매매 ↗</a><a href="https://www.fbo.or.kr/gis/map.do?menuId=020080" target="_blank" rel="noopener noreferrer">농지 직거래 ↗</a></nav>
+      <p>네이버페이 부동산·농지거래e음에서 찾은 민간 매물을 이 브라우저에 저장할 수 있어요.</p>
+      <button id="showPublicSales" type="button" class="secondary" hidden>LH 선착순 매각 보기 · 10억원 이하</button>
+    </section><div id="list" aria-live="polite" aria-busy="true"><p class="empty">매물을 불러오고 있어요.</p></div><nav class="pagination" aria-label="매물 목록 페이지"><button id="previous" type="button" class="secondary">이전</button><span id="pageInfo"></span><button id="next" type="button" class="secondary">다음</button></nav><p class="list-footnote">공매는 최저입찰가, 일반 매매는 표시된 매매가 기준<br>거래 가능 여부와 조건은 원문에서 확인하세요.</p></div>
     <div class="list-status"><span class="live-dot" aria-hidden="true"></span><span id="updated">데이터 확인 중</span><button id="statusButton" type="button">수집 현황 <span aria-hidden="true">↗</span></button></div>
   </section>
   <section class="map-panel" aria-labelledby="mapHeading">
-    <h2 id="mapHeading" class="sr-only">공매 매물 지도</h2>
-    <div id="map" aria-label="공매 물건 위치 지도"></div>
-    <div class="map-context"><svg class="icon" aria-hidden="true"><use href="#icon-pin"/></svg><span>경기도 <b>공매 지도</b></span><span class="context-divider"></span><span id="mapCount">위치 확인 중</span></div>
+    <h2 id="mapHeading" class="sr-only">매물 지도</h2>
+    <div id="map" aria-label="매물 위치 지도"></div>
+    <div class="map-context"><svg class="icon" aria-hidden="true"><use href="#icon-pin"/></svg><span>경기도 <b>매물 지도</b></span><span class="context-divider"></span><span id="mapCount">위치 확인 중</span></div>
     <div class="map-tools"><button id="fitAll" type="button" title="검색 결과 전체 보기"><svg class="icon" aria-hidden="true"><use href="#icon-map"/></svg><span>전체 보기</span></button><button id="baseLocation" type="button" title="힐스테이트서천 인근 도로로 이동"><svg class="icon" aria-hidden="true"><use href="#icon-pin"/></svg><span>기준지</span></button></div>
     <div class="map-search" id="mapSearch" hidden><button id="searchArea" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-search"/></svg>이 지도에서 찾기</button><button type="button" data-clear-area hidden>범위 해제</button></div>
     <div class="map-legend"><span><i class="key parcel"></i>필지 경계</span><span><i class="key exact"></i>지번 위치</span><span id="areaKey" hidden><i class="key area"></i>지역 참고 위치</span><button id="legendInfo" type="button" aria-label="경계·위치 정보 안내 열기">?</button></div>
@@ -78,16 +83,16 @@
 </main>
 <button class="view-toggle" id="viewToggle" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-list"/></svg><span id="viewToggleLabel">목록 보기</span><span id="mobileCount">—</span></button>
 <dialog id="filterDialog" class="app-dialog filter-dialog" aria-labelledby="filterTitle">
-  <div class="dialog-head"><div><span class="dialog-kicker">나에게 맞는 조건</span><h2 id="filterTitle">입찰가 설정</h2></div><button type="button" class="icon-button" data-close aria-label="입찰가 설정 닫기"><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button></div>
-  <p class="dialog-copy">최저입찰가 기준으로 여러 가격대를 선택할 수 있어요.</p>
-  <div class="price-presets price-bands" role="group" aria-label="입찰가 구간">
+  <div class="dialog-head"><div><span class="dialog-kicker">나에게 맞는 조건</span><h2 id="filterTitle">가격대 설정</h2></div><button type="button" class="icon-button" data-close aria-label="가격대 설정 닫기"><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button></div>
+  <p class="dialog-copy">공매 최저입찰가와 일반 매매가에 여러 가격대를 적용할 수 있어요.</p>
+  <div class="price-presets price-bands" role="group" aria-label="가격 구간">
     <button type="button" data-price-band="0" aria-pressed="true">1억원 이하</button>
     <button type="button" data-price-band="1" aria-pressed="false">1억 초과~3억</button>
     <button type="button" data-price-band="2" aria-pressed="false">3억 초과~5억</button>
     <button type="button" data-price-band="3" aria-pressed="false">5억 초과~10억</button>
     <button id="allPriceBands" type="button" aria-pressed="false">전체 · 10억원 이하</button>
   </div>
-  <label class="price-field" for="price">최저입찰가 상한 직접 입력 <span><input id="price" type="number" min="0" max="1000000000" step="1" placeholder="금액 입력" inputmode="numeric" aria-describedby="priceDraftLabel">원</span></label>
+  <label class="price-field" for="price">가격 상한 직접 입력 <span><input id="price" type="number" min="0" max="1000000000" step="1" placeholder="금액 입력" inputmode="numeric" aria-describedby="priceDraftLabel">원</span></label>
   <div class="price-presets" role="group" aria-label="소액 상한 선택"><button type="button" data-price-cap="10000000" aria-pressed="false">1천만</button><button type="button" data-price-cap="30000000" aria-pressed="false">3천만</button><button type="button" data-price-cap="50000000" aria-pressed="false">5천만</button></div>
   <p id="priceDraftLabel" class="schedule-help" aria-live="polite">1억원 이하</p>
   <button id="applyPrice" type="button" class="primary-button">매물 보기</button>
@@ -95,7 +100,7 @@
 <dialog id="scheduleDialog" class="app-dialog schedule-dialog" aria-labelledby="scheduleTitle">
   <form id="scheduleForm" novalidate>
     <div class="dialog-head"><div><span class="dialog-kicker">입찰 시기에 맞춰 찾기</span><h2 id="scheduleTitle">입찰 일정</h2></div><button type="button" class="icon-button" data-close aria-label="입찰 일정 닫기"><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button></div>
-    <p class="dialog-copy">일정과 예산 조건을 함께 충족하는 회차 중 가장 가까운 마감 회차를 표시해요.</p>
+    <p class="dialog-copy">공매에만 적용해요. 일정과 예산을 함께 충족하는 회차 중 마감이 가장 가까운 회차를 표시해요.</p>
     <label class="schedule-field" for="bidPhase">진행 상태<select id="bidPhase"><option value="all">전체</option><option value="upcoming">입찰 예정</option><option value="active">입찰 진행 중</option><option value="private">수의계약 가능</option><option value="ended">입찰 종료</option><option value="unknown">일정 미확인</option></select></label>
     <fieldset id="bidPeriodControls" class="schedule-period">
       <legend class="sr-only">입찰 기간 조건</legend>
@@ -106,6 +111,18 @@
     <p id="scheduleHelp" class="schedule-help">한국 시간 기준 · 종료 날짜의 하루 전체를 포함해요.</p>
     <p id="scheduleError" class="schedule-error" role="alert" hidden></p>
     <div class="schedule-actions"><button id="resetSchedule" type="button" class="secondary">일정 초기화</button><button type="submit" class="primary-button">조건 적용</button></div>
+  </form>
+</dialog>
+<dialog id="saleDialog" class="app-dialog" aria-labelledby="saleTitle">
+  <form id="saleForm">
+    <div class="dialog-head"><h2 id="saleTitle">일반 매매 매물 추가</h2><button type="button" class="icon-button" data-close aria-label="매물 입력 닫기"><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button></div>
+    <label class="schedule-field">매물 종류<select name="kind"><option value="토지">토지</option><option value="주택">주택</option></select></label>
+    <label class="schedule-field">경기도 주소<input name="address" type="text" placeholder="예시 · 경기도 화성시 …" maxlength="140" required></label>
+    <label class="schedule-field">매매 호가 (원)<input name="price" type="number" min="1" max="1000000000" step="1" inputmode="numeric" required></label>
+    <label class="schedule-field">원문 링크<input name="url" type="url" placeholder="https://…" maxlength="2048" required></label>
+    <p class="schedule-help">매물은 이 브라우저에 저장됩니다. 주소가 확인되면 지도에서도 볼 수 있어요.</p>
+    <p id="saleError" class="schedule-error" role="alert" hidden></p>
+    <button type="submit" class="primary-button">저장</button>
   </form>
 </dialog>
 <dialog id="infoDialog" class="app-dialog info-dialog" aria-labelledby="infoTitle">

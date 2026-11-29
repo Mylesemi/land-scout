@@ -1,0 +1,40 @@
+{
+  "source_url": "https://apply.lh.or.kr/lhapply/apply/noti/an/view.do?bbsSn=9102432577&ccrCnntSysDsCd=02&mi=1079",
+  "notice_date": "2026-11-27",
+  "expires_at": "2026-12-05T00:00:00+09:00",
+  "items": [
+    {
+      "lot_id": "sale:lh-9102432577-305-106",
+      "name": "삼성마을 시티프라디움 305동 106호",
+      "property_type": "주택",
+      "address": "경기도 군포시 당동 1020",
+      "road_address": "경기도 군포시 삼성로59번길 16",
+      "min_price": 222000000,
+      "area": 33.91,
+      "lat": 37.3409433,
+      "lng": 126.9319856
+    },
+    {
+      "lot_id": "sale:lh-9102432577-1201-203",
+      "name": "세교 서희스타힐스 1201동 203호",
+      "property_type": "주택",
+      "address": "경기도 오산시 금암동 499",
+      "road_address": "경기도 오산시 수청로 107",
+      "min_price": 344000000,
+      "area": 84.85,
+      "lat": 37.1768128,
+      "lng": 127.0528751
+    },
+    {
+      "lot_id": "sale:lh-9102432577-1202-203",
+      "name": "세교 서희스타힐스 1202동 203호",
+      "property_type": "주택",
+      "address": "경기도 오산시 금암동 499",
+      "road_address": "경기도 오산시 수청로 107",
+      "min_price": 345500000,
+      "area": 84.85,
+      "lat": 37.1768128,
+      "lng": 127.0528751
+    }
+  ]
+}

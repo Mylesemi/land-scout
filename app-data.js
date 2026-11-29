@@ -40,10 +40,29 @@
     const time=bidTimestamp(basis==='start' ? lot.bid_start : lot.bid_end);
     return Number.isFinite(time) && (!from || time>=dateTimestamp(from)) && (!to || time<dateTimestamp(to)+DAY);
   }
+  function matchesPrice(lot,ranges) {
+    return ranges===null || ranges.some(({floor,cap})=>lot.min_price>floor && lot.min_price<=cap);
+  }
+  function normalizeSale(input) {
+    if (!input || !/^sale:[\w-]+$/.test(input.lot_id || '')) return null;
+    if (!['토지','주택'].includes(input.property_type) || typeof input.address!=='string') return null;
+    const address=input.address.trim().replace(/\s+/g,' ').replace(/^경기 /,'경기도 ');
+    const price=Number(input.min_price);
+    if (!/^경기도 \S+(?:시|군) \S/.test(address) || address.length>140 ||
+        !Number.isSafeInteger(price) || price<=0 || price>1000000000 ||
+        typeof input.url!=='string' || input.url.length>2048) return null;
+    try {
+      const url=new URL(input.url);
+      if (!['https:','http:'].includes(url.protocol) || url.username || url.password) return null;
+      return {lot_id:input.lot_id,address,property_type:input.property_type,min_price:price,url:url.href,market:'sale'};
+    } catch (_) {
+      return null;
+    }
+  }
   function filterLotsBySchedule(lots,filters={},now=Date.now(),priceRanges=null) {
     const scheduleActive=Boolean((filters.phase && filters.phase!=='all') || filters.from || filters.to);
     if (!scheduleActive && priceRanges===null) return lots;
-    const withinBudget=round=>priceRanges===null || priceRanges.some(({floor,cap})=>round.min_price>floor && round.min_price<=cap);
+    const withinBudget=round=>matchesPrice(round,priceRanges);
     return lots.flatMap(lot=>{
       if (!scheduleActive && withinBudget(lot)) return [lot];
       const rounds=Array.isArray(lot.rounds) && lot.rounds.length ? lot.rounds : [lot];
@@ -108,7 +127,7 @@
   function showMapPosition(type,locationFilter) {
     return type==='parcel' || type==='exact' || type==='area' && locationFilter==='area';
   }
-  const api={bidTimestamp,groupLots,kstDate,validScheduleRange,bidPhase,matchesSchedule,filterLotsBySchedule,routeEstimate,onbidDestination,showMapPosition};
+  const api={matchesPrice,normalizeSale,bidTimestamp,groupLots,kstDate,validScheduleRange,bidPhase,matchesSchedule,filterLotsBySchedule,routeEstimate,onbidDestination,showMapPosition};
   if (typeof module!=='undefined' && module.exports) module.exports=api;
   else root.LandScoutData=api;
 })(typeof window==='undefined'?globalThis:window);
