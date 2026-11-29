@@ -12,7 +12,11 @@ const compactMoney = value => {
   }
   return n >= 10000 ? Number((n / 10000).toFixed(1)).toLocaleString('ko-KR') + '만' : n.toLocaleString('ko-KR') + '원';
 };
-const shortAddress = lot => String(lot.address || lot.name || '').replace(/^경기도\s*/, '');
+const shortAddress = lot => {
+  const address=String(lot.address || lot.name || '').replace(/^경기도\s*/, '');
+  const unit=lot.property_type==='주택' && String(lot.name || '').match(/\s(?:제\s*)?(\d{1,5}호)(?=\s|$|[),])/)?.[1];
+  return unit && !address.includes(unit) ? address+' '+unit : address;
+};
 const areaText = value => Number.isFinite(Number(value)) && value != null && value!=='' ? Number(value).toLocaleString('ko-KR',{maximumFractionDigits:2}) + '㎡' : '면적 미확인';
 const icon = name => '<svg class="icon" aria-hidden="true"><use href="#icon-' + name + '"/></svg>';
 const DEFAULT_PRICE_CAP=100000000, MAX_PRICE=1000000000;
@@ -75,7 +79,7 @@ const point = lot => {
   const lat = Number(lot.lat), lng = Number(lot.lng);
   return Number.isFinite(lat) && Number.isFinite(lng) && lat >= 33 && lat <= 39.5 && lng >= 124 && lng <= 132 ? [lat, lng] : null;
 };
-const {bidTimestamp,bidPhase,groupLots,kstDate,validScheduleRange,filterLotsBySchedule,routeEstimate} = LandScoutData;
+const {bidTimestamp,bidPhase,groupLots,kstDate,validScheduleRange,filterLotsBySchedule,routeEstimate,onbidDestination,showMapPosition} = LandScoutData;
 const driveRoute=lot=>routeEstimate(lot,driveRoutes);
 const driveSeconds=lot=>driveRoute(lot)?.seconds ?? Infinity;
 const driveMinutes=route=>Math.max(1,Math.ceil(route.seconds/60))+'분';
@@ -134,9 +138,11 @@ $('mapSearch').hidden=!map;
 ['fitAll','baseLocation'].forEach(id=>$(id).disabled=!map);
 const locationType = lot => parcelShapes.has(String(lot.pnu)) ? 'parcel' : !point(lot) ? 'unknown' : lot.location_precision === 'exact' ? 'exact' : 'area';
 const locationLabel = {parcel:'필지 경계 확인',exact:'지번 위치 확인',area:'지역 참고 위치',unknown:'위치 미확인'};
+const isMappable = lot => showMapPosition(locationType(lot),$('location').value);
 
 function inSearchArea(lot) {
   if (!searchBounds) return true;
+  if (!isMappable(lot)) return false;
   const bounds=parcelBounds.get(String(lot.pnu));
   if (bounds) return searchBounds.intersects(bounds);
   const coords=point(lot);
@@ -224,12 +230,12 @@ function fitAll(recenter=true) {
     map.closePopup();map.invalidateSize();
     if (allBounds?.isValid()) map.fitBounds(allBounds.pad(.08),{maxZoom:16,paddingTopLeft:[24,108],paddingBottomRight:[68,mobileLayout.matches ? 92 : 70],animate:false});
   }
-  const mapped=visibleLots.filter(lot=>locationType(lot)!=='unknown').length;
+  const mapped=visibleLots.filter(isMappable).length;
   $('mapCount').textContent='지도 '+mapped+'건';
   $('mapNotice').textContent=!map ? '지도를 불러오지 못했어요. 목록에서 지번으로 검색할 수 있어요.'
     : searchBounds ? '지정한 지도 범위 · 매물 '+mapped+'건'
     : !mapped ? '지도에 표시할 매물이 없어요. 매물 목록이나 검색 조건을 확인하세요.'
-    : '지도 '+mapped+'건 · 위치 미확인 '+(visibleLots.length-mapped)+'건은 목록에서 확인';
+    : '지도 '+mapped+'건 · 지도에 표시되지 않은 '+(visibleLots.length-mapped)+'건은 목록에서 확인';
   drawMarkers();
 }
 function drawMarkers() {
@@ -275,7 +281,7 @@ function renderMap(rows,recenter=true) {
   const groups=new Map();
   rows.forEach((lot,index)=>{
     const type=locationType(lot),coords=point(lot);
-    if (type==='unknown') return;
+    if (!isMappable(lot)) return;
     const groupKey=type==='parcel' ? 'pnu:'+lot.pnu : type+':'+coords.map(n=>n.toFixed(6)).join(',');
     if (!groups.has(groupKey)) groups.set(groupKey,{type,coords,pnu:lot.pnu,rows:[]});
     groups.get(groupKey).rows.push({lot,key:recordKey(lot),number:index+1});
@@ -306,10 +312,10 @@ function compactSchedule(lot) {
 function createCard(lot) {
   const type=locationType(lot),key=recordKey(lot),[schedule,status]=compactSchedule(lot);
   const route=driveRoute(lot);
-  const naverMapURL='https://map.naver.com/p/search/'+encodeURIComponent(lot.address);
-  const canFocus=type!=='unknown' && Boolean(map);
+  const naverMapURL='https://map.naver.com/p/search/'+encodeURIComponent(lot.road_address || lot.address);
+  const canFocus=isMappable(lot) && Boolean(map);
   const mapAction=canFocus
-    ? '<button class="map-button" type="button" aria-pressed="false">'+icon('pin')+(type==='parcel' ? '필지 보기' : '지도 보기')+'</button>'
+    ? '<button class="map-button" type="button" aria-pressed="false">'+icon('pin')+(type==='parcel' ? '필지 보기' : type==='area' ? '참고 지역 보기' : '지도 보기')+'</button>'
     : '<a class="map-link" href="'+esc(naverMapURL)+'" target="_blank" rel="noopener noreferrer">지번 검색 ↗</a>';
   const category=String(lot.category || '').replace(/^부동산\s*/, '').replace(/^(토지|주거용건물)\s*/, '');
   const card=document.createElement('article');card.className='lot';card.dataset.record=key;
@@ -334,10 +340,9 @@ function createCard(lot) {
   if (canFocus) appendLink(naverMapURL,'네이버 지도 ↗');
   const sourceURL=parcelShapes.get(String(lot.pnu))?.properties?.source_url;
   if (typeof sourceURL==='string' && sourceURL.startsWith('https://gris.gg.go.kr/map/main/grisMapView.do?')) appendLink(sourceURL,'공식 지적도 ↗');
-  if (typeof lot.url==='string' && /^https:\/\//.test(lot.url)) {
-    appendLink(lot.url,'온비드 공고 ↗');
-  } else {
-    appendLink('https://www.onbid.co.kr/','온비드에서 검색 ↗');
+  const onbid=onbidDestination(lot);
+  appendLink(onbid.url,onbid.direct ? '온비드 물건 상세 ↗' : '온비드에서 검색 ↗');
+  if (!onbid.direct) {
     const copy=document.createElement('button');
     copy.type='button';copy.textContent='물건번호 복사';
     copy.addEventListener('click',async()=>{
@@ -354,23 +359,25 @@ function createCard(lot) {
     ['예상 운전 시간',route ? '약 '+driveMinutes(route)+' · '+routeTimeFormat.format(Date.parse(route.checked_at))+' 계산 (힐스테이트서천 인근 도로 기준)' : lot.property_type==='토지' ? '미확인' : '토지 시범 적용 중'],
     ['진입도로',lot.road],['상수도 / 하수도',(lot.water || '미확인')+' / '+(lot.sewer || '미확인')],['전력계통 / 일조',(lot.grid || '미확인')+' / '+(lot.sunlight || '미확인')]];
   const dl=card.querySelector('dl');
+  if (lot.road_address) fields.unshift(['도로명주소',lot.road_address]);
   fields.forEach(([label,value])=>{const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=value ?? '미확인';dl.append(dt,dd);});
   return card;
 }
 function scopeRows(rows) {
-  return rows.filter(lot=>scope==='all' || scope==='mapped' && locationType(lot)!=='unknown' || scope==='saved' && savedLot(lot));
+  return rows.filter(lot=>scope==='all' || scope==='mapped' && isMappable(lot) || scope==='saved' && savedLot(lot));
 }
 function render({preserveMap=false,keepMapView=false}={}) {
   const filtered=chooseRows();
   visibleLots=scopeRows(filtered);
-  const mapped=filtered.filter(lot=>locationType(lot)!=='unknown').length;
+  const mapped=filtered.filter(isMappable).length;
   const savedCount=lots.filter(savedLot).length;
   $('count').textContent=visibleLots.length;
   $('allCount').textContent=filtered.length; $('mappedCount').textContent=mapped;
   $('savedTabCount').textContent=filtered.filter(savedLot).length; $('savedCount').textContent=savedCount;
   $('mobileCount').textContent=visibleLots.length;
   $('scopeLabel').textContent={all:'전체 매물',mapped:'지도에 표시된 매물',saved:'관심 매물'}[scope];
-  $('listHint').textContent=driveOnly ? '힐스테이트서천 기준 차량 30분 이내'+(searchBounds ? ' · 지정한 지도 범위' : '') : searchBounds ? '지정한 지도 범위에서 '+filtered.length+'건' : scope==='saved' ? '관심 매물은 이 브라우저에 저장돼요.' : '전체 '+filtered.length+'건 중 지도 '+mapped+'건 · 위치 미확인 매물은 목록에서 확인';
+  $('listHint').textContent=driveOnly ? '힐스테이트서천 기준 차량 30분 이내'+(searchBounds ? ' · 지정한 지도 범위' : '') : searchBounds ? '지정한 지도 범위에서 '+filtered.length+'건' : scope==='saved' ? '관심 매물은 이 브라우저에 저장돼요.' : '전체 '+filtered.length+'건 중 지도 '+mapped+'건 · 나머지는 목록에서 확인';
+  $('areaKey').hidden=$('location').value!=='area';
   $('driveFilter').setAttribute('aria-pressed',String(driveOnly));
   document.querySelectorAll('[data-clear-area]').forEach(button=>{button.hidden=!searchBounds;});
   $('searchArea').classList.toggle('active',Boolean(searchBounds));

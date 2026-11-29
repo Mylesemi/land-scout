@@ -8,6 +8,19 @@ import sync_onbid
 namespace = vars(sync_onbid)
 
 class CollectorTests(unittest.TestCase):
+    def test_onbid_detail_uses_the_official_item_and_round_identifiers(self):
+        from urllib.parse import parse_qs, urlsplit
+        row = {"onbidCltrno": 2020222, "onbidPbancNo": "889949", "pbctNo": 10066700,
+               "pbctCdtnNo": "6015431", "prptDivCd": 10}
+        url = urlsplit(sync_onbid.onbid_detail_url(row))
+        self.assertEqual((url.scheme, url.netloc), ("https", "www.onbid.co.kr"))
+        self.assertTrue(url.path.endswith("/mvmnCltrDtl.do"))
+        self.assertEqual(parse_qs(url.query),
+                         {"onbidCltrno": ["2020222"], "onbidPbancNo": ["889949"], "pbctNo": ["10066700"],
+                          "pbctCdtnNo": ["6015431"], "cltrScrnGrpCd": ["0001"], "cltrPrptDivCd": ["0010"]})
+        for change in ({"pbctCdtnNo": None}, {"onbidPbancNo": "123&pbctNo=0"}, {"prptDivCd": "?"}):
+            self.assertIsNone(sync_onbid.onbid_detail_url(dict(row, **change)))
+
     def test_xml_no_data(self):
         code, msg, payload, fmt = namespace["parse_response"](b"<result><resultCode>03</resultCode><resultMsg>NODATA_ERROR</resultMsg></result>")
         self.assertEqual((code, fmt), ("03", "xml"))

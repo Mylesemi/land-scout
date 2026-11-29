@@ -6,6 +6,7 @@ from pathlib import Path
 from location_utils import candidate_pnu, parcel_address
 
 BASE = "https://apis.data.go.kr/B010003/OnbidRlstListSrvc2/getRlstCltrList2"
+DETAIL_PAGE = "https://www.onbid.co.kr/op/cltrpbancinf/cltrdtl/CltrDtlController/mvmnCltrDtl.do"
 DEST = Path("data/auctions.json")
 PAGE_SIZE = 100
 PRICE_BANDS = ((0, 100_000_000), (100_000_000, 300_000_000),
@@ -103,6 +104,19 @@ def price_number(value):
     n = int(float(s))
     return n if n > 0 else None
 
+def onbid_detail_url(row):
+    keys = ("onbidCltrno", "onbidPbancNo", "pbctNo", "pbctCdtnNo")
+    ids = {key: str(row.get(key) or "").strip() for key in keys}
+    property_code = str(row.get("prptDivCd") or "").strip()
+    if not all(re.fullmatch(r"\d{1,16}", value, flags=re.ASCII) for value in ids.values()):
+        return None
+    if not re.fullmatch(r"\d{1,4}", property_code, flags=re.ASCII):
+        return None
+    ids["cltrScrnGrpCd"] = "0001"  # 부동산
+    ids["cltrPrptDivCd"] = property_code.zfill(4)
+    return DETAIL_PAGE + "?" + urllib.parse.urlencode(ids)
+
+
 def normalize(row):
     if not isinstance(row, dict):
         return None
@@ -162,7 +176,7 @@ def normalize(row):
             "bid_start": row.get("cltrBidBgngDt"), "bid_end": row.get("cltrBidEndDt"),
             "status": row.get("pbctStatNm"), "drive_min": None, "lat": None, "lng": None,
             "road": None, "water": None, "sewer": None, "grid": None,
-            "sunlight": None, "legal": None, "url": (row.get("urlAdr") if str(row.get("urlAdr") or "").startswith("https://") else None)}
+            "sunlight": None, "legal": None, "url": onbid_detail_url(row)}
 
 def matches_district(row, district):
     return row["address"].split()[1:1 + len(district.split())] == district.split()

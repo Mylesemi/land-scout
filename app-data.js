@@ -88,7 +88,27 @@
     const age=now-Date.parse(entry.checked_at);
     return Number.isFinite(age) && age>=0 && age<=30*DAY ? entry : null;
   }
-  const api={bidTimestamp,groupLots,kstDate,validScheduleRange,bidPhase,matchesSchedule,filterLotsBySchedule,routeEstimate};
+  function onbidDestination(lot) {
+    const origin='https://www.onbid.co.kr';
+    const detail='/op/cltrpbancinf/cltrdtl/CltrDtlController/mvmnCltrDtl.do';
+    if (typeof lot.url==='string') {
+      try {
+        const url=new URL(lot.url);
+        const condition=String(lot.condition_id || '');
+        if (url.origin===origin && url.pathname===detail &&
+            /^\d+$/.test(condition) && url.searchParams.get('pbctCdtnNo')===condition &&
+            ['onbidCltrno','onbidPbancNo','pbctNo','cltrPrptDivCd'].every(name=>/^\d+$/.test(url.searchParams.get(name) || '')) &&
+            url.searchParams.get('cltrScrnGrpCd')==='0001') return {url:url.href,direct:true};
+      } catch (_) { /* Search with the public item number when details are unavailable. */ }
+    }
+    const search=new URL('/op/cltrpbancinf/cltr/cltrcdtnsrch/CltrCdtnSrchController/mvmnCltrCdtnSrchClg.do',origin);
+    search.searchParams.set('srchCltrMnmtNo',String(lot.lot_id));
+    return {url:search.href,direct:false};
+  }
+  function showMapPosition(type,locationFilter) {
+    return type==='parcel' || type==='exact' || type==='area' && locationFilter==='area';
+  }
+  const api={bidTimestamp,groupLots,kstDate,validScheduleRange,bidPhase,matchesSchedule,filterLotsBySchedule,routeEstimate,onbidDestination,showMapPosition};
   if (typeof module!=='undefined' && module.exports) module.exports=api;
   else root.LandScoutData=api;
 })(typeof window==='undefined'?globalThis:window);

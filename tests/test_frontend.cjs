@@ -153,3 +153,26 @@ test('driving estimates only match current verified single-parcel land coordinat
   assert.equal(routeEstimate(lot,routes,now+31*86400000),null);
   assert.equal(routeEstimate(lot,{[pnu]:{...routes[pnu],seconds:null}},now),null);
 });
+
+test('an Onbid link opens the selected round or searches by the exact item number',()=>{
+  const {onbidDestination}=require('../app-data.js');
+  const direct='https://www.onbid.co.kr/op/cltrpbancinf/cltrdtl/CltrDtlController/mvmnCltrDtl.do?onbidCltrno=2020222&onbidPbancNo=889949&pbctNo=10066700&pbctCdtnNo=6015431&cltrScrnGrpCd=0001&cltrPrptDivCd=0010';
+  const lot={lot_id:'2026-0600-029773',condition_id:'6015431',url:direct};
+  assert.deepEqual(onbidDestination(lot),{url:direct,direct:true});
+  for (const change of [{url:null},{condition_id:'10000'},{url:direct.replace('www.onbid.co.kr','invalid.example')}]) {
+    const fallback=onbidDestination({...lot,...change});
+    assert.equal(fallback.direct,false);
+    const href=new URL(fallback.url);
+    assert.equal(href.host,'www.onbid.co.kr');
+    assert.equal(href.searchParams.get('srchCltrMnmtNo'),lot.lot_id);
+  }
+});
+
+test('neighborhood reference points only appear on the map when explicitly selected',()=>{
+  const {showMapPosition}=require('../app-data.js');
+  assert.equal(showMapPosition('area','all'),false);
+  assert.equal(showMapPosition('area','area'),true);
+  assert.equal(showMapPosition('exact','all'),true);
+  assert.equal(showMapPosition('parcel','all'),true);
+  assert.equal(showMapPosition('unknown','all'),false);
+});

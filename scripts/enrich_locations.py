@@ -9,6 +9,7 @@ from location_utils import parcel_address
 
 DATA = Path("data/auctions.json")
 CACHE = Path("data/geocode_cache.json")
+VERIFIED = Path("data/verified-locations.json")
 AGENT = "LandScout/1.0 (public GitHub project: https://github.com/Mylesemi/land-scout)"
 LIMIT = 15
 
@@ -71,6 +72,7 @@ def main():
         return
     data = json.loads(DATA.read_text(encoding="utf-8"))
     cache = json.loads(CACHE.read_text(encoding="utf-8")) if CACHE.exists() else {}
+    verified_locations = json.loads(VERIFIED.read_text(encoding="utf-8")) if VERIFIED.exists() else {}
     stats = {"geocoded": 0, "parcel_geocoded": 0, "exact": 0, "approximate": 0, "routed": 0, "unmatched": 0, "requests": 0, "provider": "경기부동산포털 / VWorld / OpenStreetMap Nominatim"}
     area_cache = {}
     for item in data.get("items", []):
@@ -85,6 +87,16 @@ def main():
         address = lot_address(item.get("name", ""))
         if not address:
             stats["unmatched"] += 1
+            continue
+        verified = verified_locations.get(address)
+        if verified:
+            item["lat"], item["lng"] = verified["lat"], verified["lng"]
+            item["location_precision"] = "exact"
+            item["geocode_source"] = verified["source"]
+            item["road_address"] = verified["road_address"]
+            item["location_source_url"] = verified["source_url"]
+            stats["geocoded"] += 1
+            stats["exact"] += 1
             continue
         if address not in cache:
             if stats["requests"] >= LIMIT:
