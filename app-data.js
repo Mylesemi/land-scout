@@ -40,10 +40,10 @@
     const time=bidTimestamp(basis==='start' ? lot.bid_start : lot.bid_end);
     return Number.isFinite(time) && (!from || time>=dateTimestamp(from)) && (!to || time<dateTimestamp(to)+DAY);
   }
-  function filterLotsBySchedule(lots,filters={},now=Date.now(),maxPrice=Infinity,minPrice=0) {
+  function filterLotsBySchedule(lots,filters={},now=Date.now(),priceRanges=null) {
     const scheduleActive=Boolean((filters.phase && filters.phase!=='all') || filters.from || filters.to);
-    if (!scheduleActive && maxPrice===Infinity && minPrice===0) return lots;
-    const withinBudget=round=>round.min_price>minPrice && round.min_price<=maxPrice;
+    if (!scheduleActive && priceRanges===null) return lots;
+    const withinBudget=round=>priceRanges===null || priceRanges.some(({floor,cap})=>round.min_price>floor && round.min_price<=cap);
     return lots.flatMap(lot=>{
       if (!scheduleActive && withinBudget(lot)) return [lot];
       const rounds=Array.isArray(lot.rounds) && lot.rounds.length ? lot.rounds : [lot];

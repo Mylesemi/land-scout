@@ -19,11 +19,27 @@ const shortAddress = lot => {
 };
 const areaText = value => Number.isFinite(Number(value)) && value != null && value!=='' ? Number(value).toLocaleString('ko-KR',{maximumFractionDigits:2}) + '㎡' : '면적 미확인';
 const icon = name => '<svg class="icon" aria-hidden="true"><use href="#icon-' + name + '"/></svg>';
-const DEFAULT_PRICE_CAP=100000000, MAX_PRICE=1000000000;
-let scope = 'all', saved = new Set(), toastTimer, priceCap=DEFAULT_PRICE_CAP, priceFloor=0, draftPriceFloor=0, mapNeedsFit=false, searchBounds=null;
+const MAX_PRICE=1000000000;
+const PRICE_BANDS=[
+  {floor:0,cap:100000000}, {floor:100000000,cap:300000000},
+  {floor:300000000,cap:500000000}, {floor:500000000,cap:MAX_PRICE}
+];
+const priceBandButtons=[...document.querySelectorAll('[data-price-band]')];
+const priceCapButtons=[...document.querySelectorAll('[data-price-cap]')];
+const defaultPriceSelection=()=>({bands:[0],cap:null});
+let priceSelection=defaultPriceSelection(), draftPriceSelection=defaultPriceSelection();
+let scope='all', saved=new Set(), toastTimer, mapNeedsFit=false, searchBounds=null;
 function priceRangeLabel(floor,cap) {
   const upper=compactMoney(cap);
   return (floor ? compactMoney(floor)+' 초과~' : '')+upper+(upper.endsWith('원') ? '' : '원')+' 이하';
+}
+function selectedPriceRanges({bands,cap}) {
+  return cap===null ? bands.map(index=>PRICE_BANDS[index]) : [{floor:0,cap}];
+}
+function priceSelectionLabel(selection,compact=false) {
+  if (selection.bands.length===PRICE_BANDS.length) return priceRangeLabel(0,MAX_PRICE);
+  if (compact && selection.bands.length>1) return '가격대 '+selection.bands.length+'개';
+  return selectedPriceRanges(selection).map(({floor,cap})=>priceRangeLabel(floor,cap)).join(' · ');
 }
 const mobileLayout=window.matchMedia('(max-width:640px)');
 const BASE_ROAD=[37.238128,127.075942];
@@ -168,7 +184,7 @@ function chooseRows() {
   const query = $('search').value.trim().toLocaleLowerCase('ko-KR');
   const kind = $('kind').value, precision = $('location').value, sort=$('sort').value;
   const now=Date.now();
-  const rows = filterLotsBySchedule(lots,scheduleFilters,now,priceCap,priceFloor).filter(lot =>
+  const rows = filterLotsBySchedule(lots,scheduleFilters,now,selectedPriceRanges(priceSelection)).filter(lot =>
     inSearchArea(lot) && (!driveOnly || driveSeconds(lot)<=1800) &&
     (kind === 'all' || lot.property_type === kind) &&
     (precision === 'all' || precision === 'exact' && ['exact','parcel'].includes(locationType(lot)) || precision === locationType(lot)) &&
@@ -404,7 +420,9 @@ function render({preserveMap=false,keepMapView=false}={}) {
   $('searchArea').classList.toggle('active',Boolean(searchBounds));
   $('savedButton').setAttribute('aria-pressed',String(scope==='saved'));
   document.querySelectorAll('[data-scope]').forEach(button=>{button.classList.toggle('active',button.dataset.scope===scope);button.setAttribute('aria-pressed',String(button.dataset.scope===scope));});
-  $('priceFilterLabel').textContent=priceRangeLabel(priceFloor,priceCap);
+  $('priceFilterLabel').textContent=priceSelectionLabel(priceSelection,true);
+  $('filterButton').title=priceSelectionLabel(priceSelection);
+  $('filterButton').setAttribute('aria-label','입찰가 설정 · '+priceSelectionLabel(priceSelection));
   updateScheduleLabel();
   const pages=Math.max(1,Math.ceil(visibleLots.length/PAGE_SIZE));page=Math.min(page,pages);
   $('pageInfo').textContent=page+' / '+pages+'페이지';$('previous').disabled=page<=1;$('next').disabled=page>=pages;
@@ -433,7 +451,7 @@ function render({preserveMap=false,keepMapView=false}={}) {
 }
 
 function resetFilters() {
-  $('search').value='';priceCap=DEFAULT_PRICE_CAP;priceFloor=0;$('kind').value='all';
+  $('search').value='';priceSelection=defaultPriceSelection();$('kind').value='all';
   $('location').value='all'; $('sort').value='location'; $('excludeShares').checked=false;
   scheduleFilters=defaultSchedule();driveOnly=false;searchBounds=null;scope='all';selectedKey=null;page=1;render();$('listScroll').scrollTop=0;
 }
@@ -556,32 +574,56 @@ $('previewOpen').addEventListener('click',()=>{setView('list');if (selectedKey) 
 const showInfo=()=>$('infoDialog').showModal();
 ['infoButton','statusButton','legendInfo'].forEach(id=>$(id).addEventListener('click',showInfo));
 $('filterButton').addEventListener('click',()=>{
-  $('price').value=String(priceCap);draftPriceFloor=priceFloor;updatePricePresets();
+  draftPriceSelection=priceSelection;
+  $('price').value=draftPriceSelection.cap ?? '';
+  updatePricePresets();
   $('filterDialog').showModal();
   ($('filterDialog').querySelector('.price-presets button.active') || $('price')).focus();
 });
 document.querySelectorAll('[data-close]').forEach(button=>button.addEventListener('click',()=>button.closest('dialog').close()));
 document.querySelectorAll('dialog').forEach(dialog=>dialog.addEventListener('click',event=>{if (event.target===dialog) {const rect=dialog.getBoundingClientRect();if (event.clientX<rect.left || event.clientX>rect.right || event.clientY<rect.top || event.clientY>rect.bottom) dialog.close();}}));
-function draftPriceCap() {
-  const value=$('price').value;
-  return value==='' ? DEFAULT_PRICE_CAP : Math.max(0,Math.min(MAX_PRICE,Math.floor(Number(value)||0)));
+function setPriceButton(button,active) {
+  button.classList.toggle('active',active);
+  button.setAttribute('aria-pressed',String(active));
 }
 function updatePricePresets() {
-  const cap=draftPriceCap();
-  document.querySelectorAll('[data-price]').forEach(button=>{
-    const active=Number(button.dataset.price)===cap && Number(button.dataset.floor || 0)===draftPriceFloor;
-    button.classList.toggle('active',active);
-    button.setAttribute('aria-pressed',String(active));
-  });
-  $('priceDraftLabel').textContent=priceRangeLabel(draftPriceFloor,cap);
+  const {bands,cap}=draftPriceSelection;
+  priceBandButtons.forEach(button=>setPriceButton(button,bands.includes(Number(button.dataset.priceBand))));
+  priceCapButtons.forEach(button=>setPriceButton(button,cap===Number(button.dataset.priceCap)));
+  setPriceButton($('allPriceBands'),bands.length===PRICE_BANDS.length);
+  const label=priceSelectionLabel(draftPriceSelection);
+  $('priceDraftLabel').textContent=label || '가격대를 선택하거나 상한을 입력하세요.';
+  $('applyPrice').disabled=!label;
 }
-document.querySelectorAll('[data-price]').forEach(button=>button.addEventListener('click',()=>{
-  $('price').value=button.dataset.price;draftPriceFloor=Number(button.dataset.floor || 0);updatePricePresets();
+priceBandButtons.forEach(button=>button.addEventListener('click',()=>{
+  const index=Number(button.dataset.priceBand);
+  const bands=new Set(draftPriceSelection.bands);
+  if (!bands.delete(index)) bands.add(index);
+  draftPriceSelection={bands:[...bands].sort((a,b)=>a-b),cap:null};
+  $('price').value='';
+  updatePricePresets();
 }));
-$('price').addEventListener('input',()=>{draftPriceFloor=0;updatePricePresets();});
+$('allPriceBands').addEventListener('click',()=>{
+  const all=PRICE_BANDS.map((_,index)=>index);
+  draftPriceSelection={bands:draftPriceSelection.bands.length===all.length ? [] : all,cap:null};
+  $('price').value='';
+  updatePricePresets();
+});
+priceCapButtons.forEach(button=>button.addEventListener('click',()=>{
+  $('price').value=button.dataset.priceCap;
+  draftPriceSelection={bands:[],cap:Number(button.dataset.priceCap)};
+  updatePricePresets();
+}));
+$('price').addEventListener('input',()=>{
+  const value=$('price').valueAsNumber;
+  const cap=Number.isFinite(value) ? Math.max(0,Math.min(MAX_PRICE,Math.floor(value))) : null;
+  draftPriceSelection={bands:[],cap};
+  updatePricePresets();
+});
 function applyPrice() {
-  priceCap=draftPriceCap();priceFloor=draftPriceFloor;
-  selectedKey=null;page=1;render();updatePricePresets();$('filterDialog').close('applied');$('listScroll').scrollTop=0;
+  if ($('applyPrice').disabled) return;
+  priceSelection=draftPriceSelection;
+  selectedKey=null;page=1;render();$('filterDialog').close('applied');$('listScroll').scrollTop=0;
 }
 $('applyPrice').addEventListener('click',applyPrice);
 $('price').addEventListener('keydown',event=>{if (event.key==='Enter') {event.preventDefault();applyPrice();}});

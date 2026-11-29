@@ -120,10 +120,11 @@ test('the price cap and schedule both apply before picking a matching round',()=
   const first={...round,condition_id:'first'};
   const later={...round,condition_id:'later',bid_start:'202611171000',bid_end:'202611171700',min_price:30000000};
   const lots=groupLots([first,later],scheduleNow-1);
-  const matches=filterLotsBySchedule(lots,{phase:'upcoming',to:'2026-11-17'},scheduleNow-1,40000000);
+  const budget=[{floor:0,cap:40000000}];
+  const matches=filterLotsBySchedule(lots,{phase:'upcoming',to:'2026-11-17'},scheduleNow-1,budget);
   assert.equal(matches[0].condition_id,'later');
   assert.equal(matches[0].matching_round_count,1);
-  assert.deepEqual(filterLotsBySchedule(lots,{phase:'upcoming',to:'2026-11-16'},scheduleNow-1,40000000),[]);
+  assert.deepEqual(filterLotsBySchedule(lots,{phase:'upcoming',to:'2026-11-16'},scheduleNow-1,budget),[]);
 });
 
 test('price bands pick the matching auction round even without a schedule filter',()=>{
@@ -132,13 +133,31 @@ test('price bands pick the matching auction round even without a schedule filter
     {...round,condition_id:'second',min_price:100000000,bid_end:'202611171700'},
     {...round,condition_id:'third',min_price:1000000000,bid_end:'202611181700'}
   ],scheduleNow);
-  const low=filterLotsBySchedule(lots,{},scheduleNow,100000000);
+  const filter=(floor,cap)=>filterLotsBySchedule(lots,{},scheduleNow,[{floor,cap}]);
+  const low=filter(0,100000000);
   assert.equal(low[0].condition_id,'second');
   assert.equal(low[0].pnu,'verified');
-  assert.equal(filterLotsBySchedule(lots,{},scheduleNow,300000000,100000000)[0].condition_id,'first');
-  assert.deepEqual(filterLotsBySchedule(lots,{},scheduleNow,500000000,300000000),[]);
-  assert.equal(filterLotsBySchedule(lots,{},scheduleNow,1000000000,500000000)[0].condition_id,'third');
-  assert.equal(filterLotsBySchedule(lots,{},scheduleNow,1000000000)[0].condition_id,'first');
+  assert.equal(filter(100000000,300000000)[0].condition_id,'first');
+  assert.deepEqual(filter(300000000,500000000),[]);
+  assert.equal(filter(500000000,1000000000)[0].condition_id,'third');
+  assert.equal(filter(0,1000000000)[0].condition_id,'first');
+});
+
+test('disjoint price bands exclude the gap and show one matching round per property',()=>{
+  const ranges=[{floor:0,cap:100000000},{floor:300000000,cap:500000000}];
+  const records=[
+    {...round,condition_id:'gap',min_price:300000000},
+    {...round,condition_id:'high',min_price:500000000,bid_end:'202611171700'},
+    {...round,condition_id:'low',min_price:100000000,bid_end:'202611181700'},
+    {...round,lot_id:'gap-only',condition_id:'other',min_price:200000000},
+    {...round,lot_id:'upper-only',condition_id:'upper',min_price:500000001}
+  ];
+  const lots=groupLots(records,scheduleNow);
+  const combined=filterLotsBySchedule(lots,{},scheduleNow,ranges);
+  assert.deepEqual(combined.map(lot=>lot.condition_id),['high']);
+  const scheduled=filterLotsBySchedule(lots,{from:'2026-11-18',to:'2026-11-18'},scheduleNow,ranges);
+  assert.deepEqual(scheduled.map(lot=>lot.condition_id),['low']);
+  assert.equal(scheduled[0].matching_round_count,1);
 });
 
 test('driving estimates only match current verified single-parcel land coordinates',()=>{

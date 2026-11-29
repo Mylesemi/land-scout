@@ -17,8 +17,8 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="./styles.css?v=20261129-price2">
 <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script defer src="./app-data.js?v=20261129-onbid"></script>
-<script defer src="./app.js?v=20261129-locations"></script>
+<script defer src="./app-data.js?v=20261129-multiprice"></script>
+<script defer src="./app.js?v=20261129-multiprice"></script>
 </head>
 <body data-view="map">
 <svg class="svg-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -79,16 +79,16 @@
 <button class="view-toggle" id="viewToggle" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-list"/></svg><span id="viewToggleLabel">목록 보기</span><span id="mobileCount">—</span></button>
 <dialog id="filterDialog" class="app-dialog filter-dialog" aria-labelledby="filterTitle">
   <div class="dialog-head"><div><span class="dialog-kicker">나에게 맞는 조건</span><h2 id="filterTitle">입찰가 설정</h2></div><button type="button" class="icon-button" data-close aria-label="입찰가 설정 닫기"><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button></div>
-  <p class="dialog-copy">최저입찰가 기준으로 가격대를 선택하세요.</p>
+  <p class="dialog-copy">최저입찰가 기준으로 여러 가격대를 선택할 수 있어요.</p>
   <div class="price-presets price-bands" role="group" aria-label="입찰가 구간">
-    <button type="button" data-price="100000000" aria-pressed="true">1억원 이하</button>
-    <button type="button" data-floor="100000000" data-price="300000000" aria-pressed="false">1억 초과~3억</button>
-    <button type="button" data-floor="300000000" data-price="500000000" aria-pressed="false">3억 초과~5억</button>
-    <button type="button" data-floor="500000000" data-price="1000000000" aria-pressed="false">5억 초과~10억</button>
-    <button type="button" data-price="1000000000" aria-pressed="false">전체 · 10억원 이하</button>
+    <button type="button" data-price-band="0" aria-pressed="true">1억원 이하</button>
+    <button type="button" data-price-band="1" aria-pressed="false">1억 초과~3억</button>
+    <button type="button" data-price-band="2" aria-pressed="false">3억 초과~5억</button>
+    <button type="button" data-price-band="3" aria-pressed="false">5억 초과~10억</button>
+    <button id="allPriceBands" type="button" aria-pressed="false">전체 · 10억원 이하</button>
   </div>
-  <label class="price-field" for="price">최저입찰가 상한 직접 입력 <span><input id="price" type="number" min="0" max="1000000000" step="1" value="100000000" inputmode="numeric" aria-describedby="priceDraftLabel">원</span></label>
-  <div class="price-presets" role="group" aria-label="소액 상한 선택"><button type="button" data-price="10000000" aria-pressed="false">1천만</button><button type="button" data-price="30000000" aria-pressed="false">3천만</button><button type="button" data-price="50000000" aria-pressed="false">5천만</button></div>
+  <label class="price-field" for="price">최저입찰가 상한 직접 입력 <span><input id="price" type="number" min="0" max="1000000000" step="1" placeholder="금액 입력" inputmode="numeric" aria-describedby="priceDraftLabel">원</span></label>
+  <div class="price-presets" role="group" aria-label="소액 상한 선택"><button type="button" data-price-cap="10000000" aria-pressed="false">1천만</button><button type="button" data-price-cap="30000000" aria-pressed="false">3천만</button><button type="button" data-price-cap="50000000" aria-pressed="false">5천만</button></div>
   <p id="priceDraftLabel" class="schedule-help" aria-live="polite">1억원 이하</p>
   <button id="applyPrice" type="button" class="primary-button">매물 보기</button>
 </dialog>
