@@ -252,6 +252,7 @@ svg.icon {
   flex-shrink:0
 }
 .filter-scroll {
+  position:relative;
   display:flex;
   align-items:center;
   gap:9px;
@@ -1230,11 +1231,11 @@ svg.icon {
 .price-bands button:last-child {
   grid-column:1/-1
 }
-.price-dialog {
+.filter-dialog {
   max-height:calc(100dvh - 28px);
   overflow-y:auto
 }
-.price-dialog .schedule-help {
+.filter-dialog .schedule-help {
   margin:10px 0 14px
 }
 .price-presets button {
