@@ -132,7 +132,7 @@
       "주택": 852
     }
   },
-  "updated": "2026-11-29T10:03:52.046884+00:00",
+  "updated": "2026-11-29T10:34:44.822414+00:00",
   "status": "partial_verified",
   "source": "KAMCO Onbid real-estate list API",
   "items": [
@@ -30211,8 +30211,8 @@
       "bid_end": "202610221600",
       "status": "수의계약가능",
       "drive_min": null,
-      "lat": null,
-      "lng": null,
+      "lat": 37.2899559,
+      "lng": 126.8430878,
       "road": null,
       "water": null,
       "sewer": null,
@@ -30220,7 +30220,9 @@
       "sunlight": null,
       "legal": null,
       "url": "https://www.onbid.co.kr/op/cltrpbancinf/cltrdtl/CltrDtlController/mvmnCltrDtl.do?onbidCltrno=2064551&onbidPbancNo=907280&pbctNo=10104871&pbctCdtnNo=6221142&cltrScrnGrpCd=0001&cltrPrptDivCd=0005",
-      "parcel_status": "provider_error"
+      "parcel_status": "provider_error",
+      "location_precision": "area",
+      "geocode_source": "OSM approximate locality (not property location)"
     },
     {
       "source": "온비드",
@@ -30733,8 +30735,8 @@
       "bid_end": "202701061700",
       "status": "입찰준비중",
       "drive_min": null,
-      "lat": null,
-      "lng": null,
+      "lat": 37.34038,
+      "lng": 127.08564,
       "road": null,
       "water": null,
       "sewer": null,
@@ -30742,7 +30744,9 @@
       "sunlight": null,
       "legal": null,
       "url": "https://www.onbid.co.kr/op/cltrpbancinf/cltrdtl/CltrDtlController/mvmnCltrDtl.do?onbidCltrno=2023663&onbidPbancNo=903752&pbctNo=10096487&pbctCdtnNo=6180263&cltrScrnGrpCd=0001&cltrPrptDivCd=0007",
-      "parcel_status": "provider_error"
+      "parcel_status": "provider_error",
+      "location_precision": "area",
+      "geocode_source": "OSM approximate locality (not property location)"
     },
     {
       "source": "온비드",
@@ -30829,8 +30833,8 @@
       "bid_end": "202701041800",
       "status": "입찰준비중",
       "drive_min": null,
-      "lat": null,
-      "lng": null,
+      "lat": 37.2357419,
+      "lng": 127.1886075,
       "road": null,
       "water": null,
       "sewer": null,
@@ -30838,7 +30842,9 @@
       "sunlight": null,
       "legal": null,
       "url": "https://www.onbid.co.kr/op/cltrpbancinf/cltrdtl/CltrDtlController/mvmnCltrDtl.do?onbidCltrno=2083929&onbidPbancNo=915715&pbctNo=10123734&pbctCdtnNo=6297139&cltrScrnGrpCd=0001&cltrPrptDivCd=0013",
-      "parcel_status": "provider_error"
+      "parcel_status": "provider_error",
+      "location_precision": "area",
+      "geocode_source": "OSM approximate locality (not property location)"
     },
     {
       "source": "온비드",
@@ -30861,8 +30867,8 @@
       "bid_end": "202612301700",
       "status": "입찰준비중",
       "drive_min": null,
-      "lat": null,
-      "lng": null,
+      "lat": 37.2260499,
+      "lng": 127.108922,
       "road": null,
       "water": null,
       "sewer": null,
@@ -30870,7 +30876,9 @@
       "sunlight": null,
       "legal": null,
       "url": "https://www.onbid.co.kr/op/cltrpbancinf/cltrdtl/CltrDtlController/mvmnCltrDtl.do?onbidCltrno=2076251&onbidPbancNo=912660&pbctNo=10116936&pbctCdtnNo=6271670&cltrScrnGrpCd=0001&cltrPrptDivCd=0005",
-      "parcel_status": "provider_error"
+      "parcel_status": "provider_error",
+      "location_precision": "area",
+      "geocode_source": "OSM approximate locality (not property location)"
     },
     {
       "source": "온비드",
@@ -30893,8 +30901,8 @@
       "bid_end": "202612231800",
       "status": "입찰준비중",
       "drive_min": null,
-      "lat": null,
-      "lng": null,
+      "lat": 37.2357419,
+      "lng": 127.1886075,
       "road": null,
       "water": null,
       "sewer": null,
@@ -30902,7 +30910,9 @@
       "sunlight": null,
       "legal": null,
       "url": "https://www.onbid.co.kr/op/cltrpbancinf/cltrdtl/CltrDtlController/mvmnCltrDtl.do?onbidCltrno=2083929&onbidPbancNo=915715&pbctNo=10123733&pbctCdtnNo=6297136&cltrScrnGrpCd=0001&cltrPrptDivCd=0013",
-      "parcel_status": "provider_error"
+      "parcel_status": "provider_error",
+      "location_precision": "area",
+      "geocode_source": "OSM approximate locality (not property location)"
     },
     {
       "source": "온비드",
@@ -30957,8 +30967,8 @@
       "bid_end": "202612161800",
       "status": "입찰준비중",
       "drive_min": null,
-      "lat": null,
-      "lng": null,
+      "lat": 37.2357419,
+      "lng": 127.1886075,
       "road": null,
       "water": null,
       "sewer": null,
@@ -30966,7 +30976,9 @@
       "sunlight": null,
       "legal": null,
       "url": "https://www.onbid.co.kr/op/cltrpbancinf/cltrdtl/CltrDtlController/mvmnCltrDtl.do?onbidCltrno=2083929&onbidPbancNo=915715&pbctNo=10123732&pbctCdtnNo=6297133&cltrScrnGrpCd=0001&cltrPrptDivCd=0013",
-      "parcel_status": "provider_error"
+      "parcel_status": "provider_error",
+      "location_precision": "area",
+      "geocode_source": "OSM approximate locality (not property location)"
     },
     {
       "source": "온비드",
@@ -30989,8 +31001,8 @@
       "bid_end": "202612161700",
       "status": "입찰준비중",
       "drive_min": null,
-      "lat": null,
-      "lng": null,
+      "lat": 37.2260499,
+      "lng": 127.108922,
       "road": null,
       "water": null,
       "sewer": null,
@@ -30998,7 +31010,9 @@
       "sunlight": null,
       "legal": null,
       "url": "https://www.onbid.co.kr/op/cltrpbancinf/cltrdtl/CltrDtlController/mvmnCltrDtl.do?onbidCltrno=2076251&onbidPbancNo=912660&pbctNo=10116935&pbctCdtnNo=6271669&cltrScrnGrpCd=0001&cltrPrptDivCd=0005",
-      "parcel_status": "provider_error"
+      "parcel_status": "provider_error",
+      "location_precision": "area",
+      "geocode_source": "OSM approximate locality (not property location)"
     },
     {
       "source": "온비드",
@@ -31055,8 +31069,8 @@
       "bid_end": "202612091700",
       "status": "입찰준비중",
       "drive_min": null,
-      "lat": null,
-      "lng": null,
+      "lat": 37.3160035,
+      "lng": 127.0710645,
       "road": null,
       "water": null,
       "sewer": null,
@@ -31064,7 +31078,9 @@
       "sunlight": null,
       "legal": null,
       "url": "https://www.onbid.co.kr/op/cltrpbancinf/cltrdtl/CltrDtlController/mvmnCltrDtl.do?onbidCltrno=1903288&onbidPbancNo=905806&pbctNo=10093201&pbctCdtnNo=6203122&cltrScrnGrpCd=0001&cltrPrptDivCd=0007",
-      "parcel_status": "provider_error"
+      "parcel_status": "provider_error",
+      "location_precision": "area",
+      "geocode_source": "OSM approximate locality (not property location)"
     },
     {
       "source": "온비드",
@@ -31121,8 +31137,8 @@
       "bid_end": "202612021700",
       "status": "입찰준비중",
       "drive_min": null,
-      "lat": null,
-      "lng": null,
+      "lat": 37.2260499,
+      "lng": 127.108922,
       "road": null,
       "water": null,
       "sewer": null,
@@ -31130,7 +31146,9 @@
       "sunlight": null,
       "legal": null,
       "url": "https://www.onbid.co.kr/op/cltrpbancinf/cltrdtl/CltrDtlController/mvmnCltrDtl.do?onbidCltrno=2076251&onbidPbancNo=912660&pbctNo=10116934&pbctCdtnNo=6271668&cltrScrnGrpCd=0001&cltrPrptDivCd=0005",
-      "parcel_status": "provider_error"
+      "parcel_status": "provider_error",
+      "location_precision": "area",
+      "geocode_source": "OSM approximate locality (not property location)"
     },
     {
       "source": "온비드",
@@ -31153,8 +31171,8 @@
       "bid_end": "202610062359",
       "status": "수의계약가능",
       "drive_min": null,
-      "lat": null,
-      "lng": null,
+      "lat": 37.3206926,
+      "lng": 127.0833645,
       "road": null,
       "water": null,
       "sewer": null,
@@ -31162,7 +31180,9 @@
       "sunlight": null,
       "legal": null,
       "url": "https://www.onbid.co.kr/op/cltrpbancinf/cltrdtl/CltrDtlController/mvmnCltrDtl.do?onbidCltrno=2048259&onbidPbancNo=901010&pbctNo=10090898&pbctCdtnNo=6147849&cltrScrnGrpCd=0001&cltrPrptDivCd=0005",
-      "parcel_status": "provider_error"
+      "parcel_status": "provider_error",
+      "location_precision": "area",
+      "geocode_source": "OSM approximate locality (not property location)"
     },
     {
       "source": "온비드",
@@ -31185,8 +31205,8 @@
       "bid_end": "202610062359",
       "status": "수의계약가능",
       "drive_min": null,
-      "lat": null,
-      "lng": null,
+      "lat": 37.3206926,
+      "lng": 127.0833645,
       "road": null,
       "water": null,
       "sewer": null,
@@ -31194,7 +31214,9 @@
       "sunlight": null,
       "legal": null,
       "url": "https://www.onbid.co.kr/op/cltrpbancinf/cltrdtl/CltrDtlController/mvmnCltrDtl.do?onbidCltrno=2048264&onbidPbancNo=901010&pbctNo=10090898&pbctCdtnNo=6147851&cltrScrnGrpCd=0001&cltrPrptDivCd=0005",
-      "parcel_status": "provider_error"
+      "parcel_status": "provider_error",
+      "location_precision": "area",
+      "geocode_source": "OSM approximate locality (not property location)"
     },
     {
       "source": "온비드",
@@ -39305,8 +39327,8 @@
       "bid_end": "202612231700",
       "status": "입찰준비중",
       "drive_min": null,
-      "lat": null,
-      "lng": null,
+      "lat": 37.34038,
+      "lng": 127.08564,
       "road": null,
       "water": null,
       "sewer": null,
@@ -39314,7 +39336,9 @@
       "sunlight": null,
       "legal": null,
       "url": "https://www.onbid.co.kr/op/cltrpbancinf/cltrdtl/CltrDtlController/mvmnCltrDtl.do?onbidCltrno=2023663&onbidPbancNo=903752&pbctNo=10096486&pbctCdtnNo=6180216&cltrScrnGrpCd=0001&cltrPrptDivCd=0007",
-      "parcel_status": "provider_error"
+      "parcel_status": "provider_error",
+      "location_precision": "area",
+      "geocode_source": "OSM approximate locality (not property location)"
     },
     {
       "source": "온비드",
@@ -39433,8 +39457,8 @@
       "bid_end": "202612091800",
       "status": "입찰준비중",
       "drive_min": null,
-      "lat": null,
-      "lng": null,
+      "lat": 37.2357419,
+      "lng": 127.1886075,
       "road": null,
       "water": null,
       "sewer": null,
@@ -39442,7 +39466,9 @@
       "sunlight": null,
       "legal": null,
       "url": "https://www.onbid.co.kr/op/cltrpbancinf/cltrdtl/CltrDtlController/mvmnCltrDtl.do?onbidCltrno=2083929&onbidPbancNo=915715&pbctNo=10123731&pbctCdtnNo=6297130&cltrScrnGrpCd=0001&cltrPrptDivCd=0013",
-      "parcel_status": "provider_error"
+      "parcel_status": "provider_error",
+      "location_precision": "area",
+      "geocode_source": "OSM approximate locality (not property location)"
     },
     {
       "source": "온비드",
@@ -39465,8 +39491,8 @@
       "bid_end": "202612021800",
       "status": "입찰진행중",
       "drive_min": null,
-      "lat": null,
-      "lng": null,
+      "lat": 37.2357419,
+      "lng": 127.1886075,
       "road": null,
       "water": null,
       "sewer": null,
@@ -39474,7 +39500,9 @@
       "sunlight": null,
       "legal": null,
       "url": "https://www.onbid.co.kr/op/cltrpbancinf/cltrdtl/CltrDtlController/mvmnCltrDtl.do?onbidCltrno=2083929&onbidPbancNo=915715&pbctNo=10123730&pbctCdtnNo=6297127&cltrScrnGrpCd=0001&cltrPrptDivCd=0013",
-      "parcel_status": "provider_error"
+      "parcel_status": "provider_error",
+      "location_precision": "area",
+      "geocode_source": "OSM approximate locality (not property location)"
     },
     {
       "source": "온비드",
@@ -39497,8 +39525,8 @@
       "bid_end": "202612021700",
       "status": "입찰준비중",
       "drive_min": null,
-      "lat": null,
-      "lng": null,
+      "lat": 37.3160035,
+      "lng": 127.0710645,
       "road": null,
       "water": null,
       "sewer": null,
@@ -39506,7 +39534,9 @@
       "sunlight": null,
       "legal": null,
       "url": "https://www.onbid.co.kr/op/cltrpbancinf/cltrdtl/CltrDtlController/mvmnCltrDtl.do?onbidCltrno=1903288&onbidPbancNo=905806&pbctNo=10087709&pbctCdtnNo=6203095&cltrScrnGrpCd=0001&cltrPrptDivCd=0007",
-      "parcel_status": "provider_error"
+      "parcel_status": "provider_error",
+      "location_precision": "area",
+      "geocode_source": "OSM approximate locality (not property location)"
     },
     {
       "source": "온비드",
@@ -44139,8 +44169,8 @@
       "bid_end": "202612161700",
       "status": "입찰준비중",
       "drive_min": null,
-      "lat": null,
-      "lng": null,
+      "lat": 37.34038,
+      "lng": 127.08564,
       "road": null,
       "water": null,
       "sewer": null,
@@ -44148,7 +44178,9 @@
       "sunlight": null,
       "legal": null,
       "url": "https://www.onbid.co.kr/op/cltrpbancinf/cltrdtl/CltrDtlController/mvmnCltrDtl.do?onbidCltrno=2023663&onbidPbancNo=903752&pbctNo=10093202&pbctCdtnNo=6180165&cltrScrnGrpCd=0001&cltrPrptDivCd=0007",
-      "parcel_status": "provider_error"
+      "parcel_status": "provider_error",
+      "location_precision": "area",
+      "geocode_source": "OSM approximate locality (not property location)"
     },
     {
       "source": "온비드",
@@ -44235,8 +44267,8 @@
       "bid_end": "202612091700",
       "status": "입찰준비중",
       "drive_min": null,
-      "lat": null,
-      "lng": null,
+      "lat": 37.34038,
+      "lng": 127.08564,
       "road": null,
       "water": null,
       "sewer": null,
@@ -44244,7 +44276,9 @@
       "sunlight": null,
       "legal": null,
       "url": "https://www.onbid.co.kr/op/cltrpbancinf/cltrdtl/CltrDtlController/mvmnCltrDtl.do?onbidCltrno=2023663&onbidPbancNo=903752&pbctNo=10093201&pbctCdtnNo=6180113&cltrScrnGrpCd=0001&cltrPrptDivCd=0007",
-      "parcel_status": "provider_error"
+      "parcel_status": "provider_error",
+      "location_precision": "area",
+      "geocode_source": "OSM approximate locality (not property location)"
     },
     {
       "source": "온비드",
@@ -44363,8 +44397,8 @@
       "bid_end": "202612021700",
       "status": "입찰준비중",
       "drive_min": null,
-      "lat": null,
-      "lng": null,
+      "lat": 37.34038,
+      "lng": 127.08564,
       "road": null,
       "water": null,
       "sewer": null,
@@ -44372,7 +44406,9 @@
       "sunlight": null,
       "legal": null,
       "url": "https://www.onbid.co.kr/op/cltrpbancinf/cltrdtl/CltrDtlController/mvmnCltrDtl.do?onbidCltrno=2023663&onbidPbancNo=903752&pbctNo=10087709&pbctCdtnNo=6180056&cltrScrnGrpCd=0001&cltrPrptDivCd=0007",
-      "parcel_status": "provider_error"
+      "parcel_status": "provider_error",
+      "location_precision": "area",
+      "geocode_source": "OSM approximate locality (not property location)"
     },
     {
       "source": "온비드",
@@ -44857,7 +44893,7 @@
   ],
   "parcels": {
     "status": "partial",
-    "checked_at": "2026-11-29T10:07:58.007325+00:00",
+    "checked_at": "2026-11-29T10:38:35.409608+00:00",
     "key_configured": true,
     "primary_provider": "경기부동산포털",
     "verified_parcels": 101,
@@ -44872,12 +44908,12 @@
     }
   },
   "enrichment": {
-    "geocoded": 696,
+    "geocoded": 714,
     "parcel_geocoded": 384,
     "exact": 15,
-    "approximate": 297,
+    "approximate": 315,
     "routed": 0,
-    "unmatched": 657,
+    "unmatched": 639,
     "requests": 15,
     "provider": "경기부동산포털 / VWorld / OpenStreetMap Nominatim",
     "geocode_configured": true,
