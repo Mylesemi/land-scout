@@ -191,6 +191,9 @@ function currentPublicSales(now) {
     return [{...item,...parsed,publicSale:true,location_precision:'exact',noticeDate:publishedSales.notice_date}];
   });
 }
+function validListingDate(value) {
+  return typeof value==='string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
+}
 function currentPrivateSales() {
   return (publishedSales?.private_items || []).flatMap(item=>{
     const parsed=normalizeSale(item);
@@ -543,6 +546,11 @@ function render({preserveMap=false,keepMapView=false}={}) {
   const saleOnly=$('market').value==='sale';
   $('saleTools').hidden=!saleOnly || workshopMode;
   $('workshopTools').hidden=!workshopMode;
+  const lastPrivateCheck=privateSales.map(lot=>lot.listing_checked_at).filter(validListingDate).sort().at(-1);
+  document.querySelectorAll('[data-private-sales-status]').forEach(node=>{
+    node.hidden=!lastPrivateCheck;
+    if (lastPrivateCheck) node.textContent='당근 후보 최근 원문 확인 '+lastPrivateCheck+' · 현재 호가와 판매 여부는 원문에서 확인';
+  });
   $('workshopFilter').setAttribute('aria-pressed',String(workshopMode));
   $('sort').querySelector('[value="workshop"]').hidden=!workshopMode;
   $('kind').disabled=workshopMode;
@@ -740,7 +748,7 @@ function storeSales(next) {
     return true;
   } catch (_) {return false;}
 }
-function openSaleForm(lot) {
+function openSaleForm(lot,{sourceURL=''}={}) {
   const form=$('saleForm');
   form.reset();
   editingSale=lot ?? null;
@@ -748,12 +756,15 @@ function openSaleForm(lot) {
   form.elements.kind.value=lot?.property_type || ($('kind').value==='주택' ? '주택' : '토지');
   form.elements.address.value=lot?.address || '';
   form.elements.price.value=lot?.min_price || '';
-  form.elements.url.value=lot?.url || '';
+  form.elements.url.value=lot?.url || sourceURL;
+  $('saleImportSource').hidden=!sourceURL;
+  $('saleImportLink').href=sourceURL || './';
   form.elements.category.value=lot?.category || '';
   form.elements.area.value=lot?.area || '';
   updateSaleLandFields();
   $('saleError').hidden=true;
   $('saleDialog').showModal();
+  if (sourceURL) form.elements.address.focus();
 }
 function updateSaleLandFields() {
   $('saleLandFields').hidden=$('saleForm').elements.kind.value!=='토지';
@@ -893,4 +904,14 @@ if (!map) {
   if (mobileLayout.matches) setView('list');
 }
 load();
-if (new URLSearchParams(location.search).get('workshop')==='1') setWorkshopMode(true);
+const pageURL=new URL(location.href);
+if (pageURL.searchParams.get('workshop')==='1') setWorkshopMode(true);
+const incomingSale=pageURL.searchParams.get('addSale');
+if (/^[1-9]\d{0,14}$/.test(incomingSale || '')) {
+  if (!workshopMode) setWorkshopMode(true);
+  const sourceURL='https://realty.daangn.com/articles/'+incomingSale;
+  const existing=personalSales.find(lot=>lot.url===sourceURL);
+  openSaleForm(existing,{sourceURL});
+  pageURL.searchParams.delete('addSale');
+  history.replaceState(history.state,'',pageURL);
+}

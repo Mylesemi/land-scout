@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="./styles.css?v=20261130-workshop">
 <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script defer src="./app-data.js?v=20261130-workshop"></script>
-<script defer src="./app.js?v=20261130-workshop2"></script>
+<script defer src="./app.js?v=20261204-sale-link"></script>
 </head>
 <body data-view="map">
 <svg class="svg-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -70,11 +70,13 @@
         <a href="https://m.land.naver.com/map/37.238128:127.075942:12/TJ/A1" target="_blank" rel="noopener noreferrer">네이버 토지 매매 ↗</a>
         <a href="https://www.fbo.or.kr/gis/map.do?menuId=020080" target="_blank" rel="noopener noreferrer">농지 직거래 ↗</a>
       </nav>
+      <p data-private-sales-status hidden></p>
       <button id="addWorkshopSale" type="button" class="secondary">＋ 찾은 매물 저장</button>
     </section><section id="saleTools" class="sale-tools" aria-labelledby="saleToolsHeading" hidden>
       <div><h2 id="saleToolsHeading">일반 매매 찾기</h2><button id="addSale" type="button" class="secondary">＋ 내 매물 추가</button></div>
       <nav aria-label="외부 매매 검색"><a href="https://m.land.naver.com/map/37.238128:127.075942:12/TJ/A1" target="_blank" rel="noopener noreferrer">토지 매매 ↗</a><a href="https://m.land.naver.com/map/37.238128:127.075942:12/APT:VL:DDDGG:JWJT:SGJT:HOJT/A1" target="_blank" rel="noopener noreferrer">주택 매매 ↗</a><a href="https://www.fbo.or.kr/gis/map.do?menuId=020080" target="_blank" rel="noopener noreferrer">농지 직거래 ↗</a></nav>
       <p>네이버페이 부동산·농지거래e음에서 찾은 민간 매물을 이 브라우저에 저장할 수 있어요.</p>
+      <p data-private-sales-status hidden></p>
       <button id="showPublicSales" type="button" class="secondary" hidden>LH 선착순 매각 보기 · 10억원 이하</button>
     </section><div id="list" aria-live="polite" aria-busy="true"><p class="empty">매물을 불러오고 있어요.</p></div><nav class="pagination" aria-label="매물 목록 페이지"><button id="previous" type="button" class="secondary">이전</button><span id="pageInfo"></span><button id="next" type="button" class="secondary">다음</button></nav><p class="list-footnote">공매는 최저입찰가, 일반 매매는 표시된 매매가 기준<br>거래 가능 여부와 조건은 원문에서 확인하세요.</p></div>
     <div class="list-status"><span class="live-dot" aria-hidden="true"></span><span id="updated">데이터 확인 중</span><button id="statusButton" type="button">수집 현황 <span aria-hidden="true">↗</span></button></div>
@@ -126,6 +128,7 @@
 <dialog id="saleDialog" class="app-dialog" aria-labelledby="saleTitle">
   <form id="saleForm">
     <div class="dialog-head"><h2 id="saleTitle">일반 매매 매물 추가</h2><button type="button" class="icon-button" data-close aria-label="매물 입력 닫기"><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button></div>
+    <p id="saleImportSource" class="schedule-help" hidden><a id="saleImportLink" target="_blank" rel="noopener noreferrer">당근 매물 원문 ↗</a>에서 주소, 호가, 지목과 면적을 확인한 뒤 저장하세요.</p>
     <label class="schedule-field">매물 종류<select name="kind"><option value="토지">토지</option><option value="주택">주택</option></select></label>
     <label class="schedule-field">경기도 주소<input name="address" type="text" placeholder="예시 · 경기도 화성시 …" maxlength="140" required></label>
     <label class="schedule-field">매매 호가 (원)<input name="price" type="number" min="1" max="1000000000" step="1" inputmode="numeric" required></label>
