@@ -104,7 +104,7 @@
         "floor": 100000000,
         "cap": 300000000,
         "complete": false,
-        "lots": 270
+        "lots": 272
       },
       {
         "floor": 300000000,
@@ -128,11 +128,11 @@
       "not_sale": 0
     },
     "matched_by_type": {
-      "토지": 419,
+      "토지": 421,
       "주택": 879
     }
   },
-  "updated": "2026-12-05T08:03:05.615392+00:00",
+  "updated": "2026-12-06T07:51:51.137244+00:00",
   "status": "partial_verified",
   "source": "KAMCO Onbid real-estate list API",
   "items": [
@@ -28812,6 +28812,70 @@
     },
     {
       "source": "온비드",
+      "lot_id": "2026-1200-067701",
+      "condition_id": "6309717",
+      "address": "경기도 용인시 처인구 양지읍 주북리 621-1",
+      "min_price": 177000000,
+      "disposal": "매각",
+      "share": false,
+      "multiple_parcels": false,
+      "provider_pnu": "4146126229006210001",
+      "area": 443.0,
+      "land_area": 443.0,
+      "building_area": null,
+      "property_type": "토지",
+      "pnu": "4146126229106210001",
+      "category": "부동산 토지 전",
+      "name": "경기도 용인시 처인구 양지읍 주북리 621-1 전",
+      "bid_start": "202612070900",
+      "bid_end": "202612151600",
+      "status": "입찰준비중",
+      "drive_min": null,
+      "lat": null,
+      "lng": null,
+      "road": null,
+      "water": null,
+      "sewer": null,
+      "grid": null,
+      "sunlight": null,
+      "legal": null,
+      "url": "https://www.onbid.co.kr/op/cltrpbancinf/cltrdtl/CltrDtlController/mvmnCltrDtl.do?onbidCltrno=2087628&onbidPbancNo=917319&pbctNo=10126951&pbctCdtnNo=6309717&cltrScrnGrpCd=0001&cltrPrptDivCd=0010",
+      "parcel_status": "provider_error"
+    },
+    {
+      "source": "온비드",
+      "lot_id": "2026-1200-067703",
+      "condition_id": "6309716",
+      "address": "경기도 용인시 처인구 모현읍 매산리 31-11",
+      "min_price": 111000000,
+      "disposal": "매각",
+      "share": false,
+      "multiple_parcels": false,
+      "provider_pnu": null,
+      "area": 7.0,
+      "land_area": 7.0,
+      "building_area": null,
+      "property_type": "토지",
+      "pnu": null,
+      "category": "부동산 토지 전",
+      "name": "경기도 용인시 처인구 모현읍 매산리 31-11 전",
+      "bid_start": "202612070900",
+      "bid_end": "202612151600",
+      "status": "입찰준비중",
+      "drive_min": null,
+      "lat": null,
+      "lng": null,
+      "road": null,
+      "water": null,
+      "sewer": null,
+      "grid": null,
+      "sunlight": null,
+      "legal": null,
+      "url": "https://www.onbid.co.kr/op/cltrpbancinf/cltrdtl/CltrDtlController/mvmnCltrDtl.do?onbidCltrno=2087632&onbidPbancNo=917319&pbctNo=10126951&pbctCdtnNo=6309716&cltrScrnGrpCd=0001&cltrPrptDivCd=0010",
+      "parcel_status": "provider_error"
+    },
+    {
+      "source": "온비드",
       "lot_id": "2026-1100-065060",
       "condition_id": "6297131",
       "address": "경기도 용인시 처인구 역북동 365-13",
@@ -40181,8 +40245,8 @@
       "bid_end": "202612011700",
       "status": "수의계약가능",
       "drive_min": null,
-      "lat": null,
-      "lng": null,
+      "lat": 37.2219038,
+      "lng": 127.4970853,
       "road": null,
       "water": null,
       "sewer": null,
@@ -40190,7 +40254,9 @@
       "sunlight": null,
       "legal": null,
       "url": "https://www.onbid.co.kr/op/cltrpbancinf/cltrdtl/CltrDtlController/mvmnCltrDtl.do?onbidCltrno=2081980&onbidPbancNo=914586&pbctNo=10121517&pbctCdtnNo=6292631&cltrScrnGrpCd=0001&cltrPrptDivCd=0005",
-      "parcel_status": "provider_error"
+      "parcel_status": "provider_error",
+      "location_precision": "area",
+      "geocode_source": "OSM approximate locality (not property location)"
     },
     {
       "source": "온비드",
@@ -40213,8 +40279,8 @@
       "bid_end": "202610301800",
       "status": "수의계약가능",
       "drive_min": null,
-      "lat": null,
-      "lng": null,
+      "lat": 37.07141,
+      "lng": 127.46469,
       "road": null,
       "water": null,
       "sewer": null,
@@ -40222,7 +40288,9 @@
       "sunlight": null,
       "legal": null,
       "url": "https://www.onbid.co.kr/op/cltrpbancinf/cltrdtl/CltrDtlController/mvmnCltrDtl.do?onbidCltrno=1959491&onbidPbancNo=907484&pbctNo=10105365&pbctCdtnNo=6226636&cltrScrnGrpCd=0001&cltrPrptDivCd=0005",
-      "parcel_status": "provider_error"
+      "parcel_status": "provider_error",
+      "location_precision": "area",
+      "geocode_source": "OSM approximate locality (not property location)"
     },
     {
       "source": "온비드",
@@ -40373,8 +40441,8 @@
       "bid_end": "202610081600",
       "status": "수의계약가능",
       "drive_min": null,
-      "lat": null,
-      "lng": null,
+      "lat": 37.2857563,
+      "lng": 127.1594247,
       "road": null,
       "water": null,
       "sewer": null,
@@ -40382,7 +40450,9 @@
       "sunlight": null,
       "legal": null,
       "url": "https://www.onbid.co.kr/op/cltrpbancinf/cltrdtl/CltrDtlController/mvmnCltrDtl.do?onbidCltrno=2054691&onbidPbancNo=903925&pbctNo=10096838&pbctCdtnNo=6188332&cltrScrnGrpCd=0001&cltrPrptDivCd=0005",
-      "parcel_status": "provider_error"
+      "parcel_status": "provider_error",
+      "location_precision": "area",
+      "geocode_source": "OSM approximate locality (not property location)"
     },
     {
       "source": "온비드",
@@ -40405,8 +40475,8 @@
       "bid_end": "202609291700",
       "status": "수의계약가능",
       "drive_min": null,
-      "lat": null,
-      "lng": null,
+      "lat": 37.14782,
+      "lng": 127.06665,
       "road": null,
       "water": null,
       "sewer": null,
@@ -40414,7 +40484,9 @@
       "sunlight": null,
       "legal": null,
       "url": "https://www.onbid.co.kr/op/cltrpbancinf/cltrdtl/CltrDtlController/mvmnCltrDtl.do?onbidCltrno=2057832&onbidPbancNo=905214&pbctNo=10099935&pbctCdtnNo=6197689&cltrScrnGrpCd=0001&cltrPrptDivCd=0005",
-      "parcel_status": "provider_error"
+      "parcel_status": "provider_error",
+      "location_precision": "area",
+      "geocode_source": "OSM approximate locality (not property location)"
     },
     {
       "source": "온비드",
@@ -40471,8 +40543,8 @@
       "bid_end": "202609161700",
       "status": "수의계약가능",
       "drive_min": null,
-      "lat": null,
-      "lng": null,
+      "lat": 37.8483951,
+      "lng": 126.8715556,
       "road": null,
       "water": null,
       "sewer": null,
@@ -40480,7 +40552,9 @@
       "sunlight": null,
       "legal": null,
       "url": "https://www.onbid.co.kr/op/cltrpbancinf/cltrdtl/CltrDtlController/mvmnCltrDtl.do?onbidCltrno=2049990&onbidPbancNo=901923&pbctNo=10092593&pbctCdtnNo=6152032&cltrScrnGrpCd=0001&cltrPrptDivCd=0005",
-      "parcel_status": "provider_error"
+      "parcel_status": "provider_error",
+      "location_precision": "area",
+      "geocode_source": "OSM approximate locality (not property location)"
     },
     {
       "source": "온비드",
@@ -43419,27 +43493,26 @@
   ],
   "parcels": {
     "status": "partial",
-    "checked_at": "2026-12-05T08:06:17.899338+00:00",
+    "checked_at": "2026-12-06T07:55:32.484332+00:00",
     "key_configured": true,
     "primary_provider": "경기부동산포털",
     "verified_parcels": 87,
     "verified_items": 370,
-    "unresolved_items": 928,
-    "requests": 106,
+    "unresolved_items": 930,
+    "requests": 107,
     "deferred_items": 0,
     "errors": {
-      "VWORLD_NETWORK_ERROR": 1,
       "GYEONGGI_SEARCH_NETWORK_ERROR": 3,
-      "VWORLD_HTTP_502": 2
+      "VWORLD_HTTP_502": 3
     }
   },
   "enrichment": {
-    "geocoded": 857,
+    "geocoded": 862,
     "parcel_geocoded": 370,
     "exact": 15,
-    "approximate": 472,
+    "approximate": 477,
     "routed": 0,
-    "unmatched": 441,
+    "unmatched": 438,
     "requests": 15,
     "provider": "경기부동산포털 / VWorld / OpenStreetMap Nominatim",
     "geocode_configured": true,
