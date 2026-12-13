@@ -1,16 +1,16 @@
 {
   "collection": {
-    "requests": 65,
-    "successful_pages": 64,
+    "requests": 76,
+    "successful_pages": 76,
     "partial": true,
     "focus_regions": {
       "용인시": {
-        "complete": false,
+        "complete": true,
         "lots": 14,
         "added_lots": 10,
         "scopes": {
           "용인시": {
-            "N": "pending",
+            "N": "complete",
             "Y": "complete"
           },
           "용인시 기흥구": {
@@ -55,40 +55,40 @@
         }
       },
       "화성시": {
-        "complete": false,
-        "lots": 22,
-        "added_lots": 11,
+        "complete": true,
+        "lots": 23,
+        "added_lots": 12,
         "scopes": {
           "화성시": {
             "N": "complete",
-            "Y": "pending"
+            "Y": "complete"
           },
           "화성시 동탄구": {
-            "N": "error",
-            "Y": "pending"
+            "N": "complete",
+            "Y": "complete"
           },
           "화성시 병점구": {
-            "N": "pending",
-            "Y": "pending"
+            "N": "complete",
+            "Y": "complete"
           },
           "화성시 효행구": {
-            "N": "pending",
-            "Y": "pending"
+            "N": "complete",
+            "Y": "complete"
           },
           "화성시 만세구": {
-            "N": "pending",
-            "Y": "pending"
+            "N": "complete",
+            "Y": "complete"
           }
         }
       },
       "오산시": {
-        "complete": false,
+        "complete": true,
         "lots": 29,
         "added_lots": 0,
         "scopes": {
           "오산시": {
-            "N": "pending",
-            "Y": "pending"
+            "N": "complete",
+            "Y": "complete"
           }
         }
       }
@@ -98,13 +98,13 @@
         "floor": 0,
         "cap": 100000000,
         "complete": false,
-        "lots": 329
+        "lots": 330
       },
       {
         "floor": 100000000,
         "cap": 300000000,
         "complete": false,
-        "lots": 207
+        "lots": 201
       },
       {
         "floor": 300000000,
@@ -122,17 +122,17 @@
     "rejected": {
       "missing_identifier": 0,
       "missing_price_or_area": 0,
-      "not_land": 2140,
+      "not_land": 2252,
       "not_gyeonggi": 0,
       "over_budget": 0,
       "not_sale": 0
     },
     "matched_by_type": {
       "토지": 434,
-      "주택": 862
+      "주택": 857
     }
   },
-  "updated": "2026-12-12T14:59:53.186152+00:00",
+  "updated": "2026-12-13T13:38:02.852595+00:00",
   "status": "partial_verified",
   "source": "KAMCO Onbid real-estate list API",
   "items": [
@@ -21672,6 +21672,40 @@
     },
     {
       "source": "온비드",
+      "lot_id": "2025-1200-092808",
+      "condition_id": "5758094",
+      "address": "경기도 화성시 비봉면 양노리 280-26",
+      "min_price": 92600000,
+      "disposal": "매각",
+      "share": false,
+      "multiple_parcels": false,
+      "provider_pnu": "4159032021002800026",
+      "area": 56.67,
+      "land_area": null,
+      "building_area": 56.67,
+      "property_type": "주택",
+      "pnu": "4159032021102800026",
+      "category": "부동산 용도복합용건물 오피스텔",
+      "name": "경기도 화성시 비봉면 양노리 280-26 오피스텔",
+      "bid_start": "202601121000",
+      "bid_end": "202601121600",
+      "status": "수의계약가능",
+      "drive_min": null,
+      "lat": 37.2295893,
+      "lng": 126.8734789,
+      "road": null,
+      "water": null,
+      "sewer": null,
+      "grid": null,
+      "sunlight": null,
+      "legal": null,
+      "url": "https://www.onbid.co.kr/op/cltrpbancinf/cltrdtl/CltrDtlController/mvmnCltrDtl.do?onbidCltrno=1958612&onbidPbancNo=856342&pbctNo=10008182&pbctCdtnNo=5758094&cltrScrnGrpCd=0001&cltrPrptDivCd=0005",
+      "parcel_status": "provider_error",
+      "location_precision": "area",
+      "geocode_source": "OSM approximate locality (not property location)"
+    },
+    {
+      "source": "온비드",
       "lot_id": "2023-04808-003",
       "condition_id": "6318120",
       "address": "경기도 남양주시 진접읍 금곡리 산22",
@@ -29013,210 +29047,6 @@
       "legal": null,
       "url": "https://www.onbid.co.kr/op/cltrpbancinf/cltrdtl/CltrDtlController/mvmnCltrDtl.do?onbidCltrno=1960839&onbidPbancNo=857151&pbctNo=10010050&pbctCdtnNo=5765535&cltrScrnGrpCd=0001&cltrPrptDivCd=0005",
       "parcel_status": "provider_error"
-    },
-    {
-      "source": "온비드",
-      "lot_id": "2023-0800-043876",
-      "condition_id": "5696101",
-      "address": "경기도 용인시 기흥구 중동 665-68",
-      "min_price": 202600000,
-      "disposal": "매각",
-      "share": false,
-      "multiple_parcels": false,
-      "provider_pnu": "4146311600006650068",
-      "area": 65.59,
-      "land_area": 48.68,
-      "building_area": 65.59,
-      "property_type": "주택",
-      "pnu": "4146311600106650068",
-      "category": "부동산 주거용건물 도시형생활주택",
-      "name": "경기도 용인시 기흥구 중동 665-68 제비동 제2층 제201호 도시형생활주택",
-      "bid_start": "202512111000",
-      "bid_end": "202512111300",
-      "status": "수의계약가능",
-      "drive_min": null,
-      "lat": 37.28710301298048,
-      "lng": 127.14005031314912,
-      "road": null,
-      "water": null,
-      "sewer": null,
-      "grid": null,
-      "sunlight": null,
-      "legal": null,
-      "url": "https://www.onbid.co.kr/op/cltrpbancinf/cltrdtl/CltrDtlController/mvmnCltrDtl.do?onbidCltrno=1696001&onbidPbancNo=850589&pbctNo=9995157&pbctCdtnNo=5696101&cltrScrnGrpCd=0001&cltrPrptDivCd=0005",
-      "location_precision": "parcel",
-      "geocode_source": "경기부동산포털 연속지적도",
-      "parcel_status": "verified"
-    },
-    {
-      "source": "온비드",
-      "lot_id": "2023-0800-043877",
-      "condition_id": "5696102",
-      "address": "경기도 용인시 기흥구 중동 665-68",
-      "min_price": 195900000,
-      "disposal": "매각",
-      "share": false,
-      "multiple_parcels": false,
-      "provider_pnu": "4146311600006650068",
-      "area": 63.43,
-      "land_area": 47.07,
-      "building_area": 63.43,
-      "property_type": "주택",
-      "pnu": "4146311600106650068",
-      "category": "부동산 주거용건물 도시형생활주택",
-      "name": "경기도 용인시 기흥구 중동 665-68 제비동 제2층 제202호 도시형생활주택",
-      "bid_start": "202512111000",
-      "bid_end": "202512111300",
-      "status": "수의계약가능",
-      "drive_min": null,
-      "lat": 37.28710301298048,
-      "lng": 127.14005031314912,
-      "road": null,
-      "water": null,
-      "sewer": null,
-      "grid": null,
-      "sunlight": null,
-      "legal": null,
-      "url": "https://www.onbid.co.kr/op/cltrpbancinf/cltrdtl/CltrDtlController/mvmnCltrDtl.do?onbidCltrno=1696004&onbidPbancNo=850589&pbctNo=9995157&pbctCdtnNo=5696102&cltrScrnGrpCd=0001&cltrPrptDivCd=0005",
-      "location_precision": "parcel",
-      "geocode_source": "경기부동산포털 연속지적도",
-      "parcel_status": "verified"
-    },
-    {
-      "source": "온비드",
-      "lot_id": "2023-0800-043881",
-      "condition_id": "5696104",
-      "address": "경기도 용인시 기흥구 중동 665-68",
-      "min_price": 197700000,
-      "disposal": "매각",
-      "share": false,
-      "multiple_parcels": false,
-      "provider_pnu": "4146311600006650068",
-      "area": 63.43,
-      "land_area": 47.07,
-      "building_area": 63.43,
-      "property_type": "주택",
-      "pnu": "4146311600106650068",
-      "category": "부동산 주거용건물 도시형생활주택",
-      "name": "경기도 용인시 기흥구 중동 665-68 제비동 제3층 제302호 도시형생활주택",
-      "bid_start": "202512111000",
-      "bid_end": "202512111300",
-      "status": "수의계약가능",
-      "drive_min": null,
-      "lat": 37.28710301298048,
-      "lng": 127.14005031314912,
-      "road": null,
-      "water": null,
-      "sewer": null,
-      "grid": null,
-      "sunlight": null,
-      "legal": null,
-      "url": "https://www.onbid.co.kr/op/cltrpbancinf/cltrdtl/CltrDtlController/mvmnCltrDtl.do?onbidCltrno=1696008&onbidPbancNo=850589&pbctNo=9995157&pbctCdtnNo=5696104&cltrScrnGrpCd=0001&cltrPrptDivCd=0005",
-      "location_precision": "parcel",
-      "geocode_source": "경기부동산포털 연속지적도",
-      "parcel_status": "verified"
-    },
-    {
-      "source": "온비드",
-      "lot_id": "2023-0800-043888",
-      "condition_id": "5696106",
-      "address": "경기도 용인시 기흥구 중동 665-68",
-      "min_price": 197700000,
-      "disposal": "매각",
-      "share": false,
-      "multiple_parcels": false,
-      "provider_pnu": "4146311600006650068",
-      "area": 63.43,
-      "land_area": 47.07,
-      "building_area": 63.43,
-      "property_type": "주택",
-      "pnu": "4146311600106650068",
-      "category": "부동산 주거용건물 도시형생활주택",
-      "name": "경기도 용인시 기흥구 중동 665-68 제비동 제4층 제402호 도시형생활주택",
-      "bid_start": "202512111000",
-      "bid_end": "202512111300",
-      "status": "수의계약가능",
-      "drive_min": null,
-      "lat": 37.28710301298048,
-      "lng": 127.14005031314912,
-      "road": null,
-      "water": null,
-      "sewer": null,
-      "grid": null,
-      "sunlight": null,
-      "legal": null,
-      "url": "https://www.onbid.co.kr/op/cltrpbancinf/cltrdtl/CltrDtlController/mvmnCltrDtl.do?onbidCltrno=1696019&onbidPbancNo=850589&pbctNo=9995157&pbctCdtnNo=5696106&cltrScrnGrpCd=0001&cltrPrptDivCd=0005",
-      "location_precision": "parcel",
-      "geocode_source": "경기부동산포털 연속지적도",
-      "parcel_status": "verified"
-    },
-    {
-      "source": "온비드",
-      "lot_id": "2023-0800-043889",
-      "condition_id": "5696107",
-      "address": "경기도 용인시 기흥구 중동 665-68",
-      "min_price": 205000000,
-      "disposal": "매각",
-      "share": false,
-      "multiple_parcels": false,
-      "provider_pnu": "4146311600006650068",
-      "area": 65.59,
-      "land_area": 48.68,
-      "building_area": 65.59,
-      "property_type": "주택",
-      "pnu": "4146311600106650068",
-      "category": "부동산 주거용건물 도시형생활주택",
-      "name": "경기도 용인시 기흥구 중동 665-68 제비동 제5층 제501호 도시형생활주택",
-      "bid_start": "202512111000",
-      "bid_end": "202512111300",
-      "status": "수의계약가능",
-      "drive_min": null,
-      "lat": 37.28710301298048,
-      "lng": 127.14005031314912,
-      "road": null,
-      "water": null,
-      "sewer": null,
-      "grid": null,
-      "sunlight": null,
-      "legal": null,
-      "url": "https://www.onbid.co.kr/op/cltrpbancinf/cltrdtl/CltrDtlController/mvmnCltrDtl.do?onbidCltrno=1696022&onbidPbancNo=850589&pbctNo=9995157&pbctCdtnNo=5696107&cltrScrnGrpCd=0001&cltrPrptDivCd=0005",
-      "location_precision": "parcel",
-      "geocode_source": "경기부동산포털 연속지적도",
-      "parcel_status": "verified"
-    },
-    {
-      "source": "온비드",
-      "lot_id": "2023-0800-043891",
-      "condition_id": "5696108",
-      "address": "경기도 용인시 기흥구 중동 665-68",
-      "min_price": 197700000,
-      "disposal": "매각",
-      "share": false,
-      "multiple_parcels": false,
-      "provider_pnu": "4146311600006650068",
-      "area": 63.43,
-      "land_area": 47.07,
-      "building_area": 63.43,
-      "property_type": "주택",
-      "pnu": "4146311600106650068",
-      "category": "부동산 주거용건물 도시형생활주택",
-      "name": "경기도 용인시 기흥구 중동 665-68 제비동 제5층 제502호 도시형생활주택",
-      "bid_start": "202512111000",
-      "bid_end": "202512111300",
-      "status": "수의계약가능",
-      "drive_min": null,
-      "lat": 37.28710301298048,
-      "lng": 127.14005031314912,
-      "road": null,
-      "water": null,
-      "sewer": null,
-      "grid": null,
-      "sunlight": null,
-      "legal": null,
-      "url": "https://www.onbid.co.kr/op/cltrpbancinf/cltrdtl/CltrDtlController/mvmnCltrDtl.do?onbidCltrno=1696024&onbidPbancNo=850589&pbctNo=9995157&pbctCdtnNo=5696108&cltrScrnGrpCd=0001&cltrPrptDivCd=0005",
-      "location_precision": "parcel",
-      "geocode_source": "경기부동산포털 연속지적도",
-      "parcel_status": "verified"
     },
     {
       "source": "온비드",
@@ -42777,8 +42607,8 @@
       "bid_end": "202606081600",
       "status": "수의계약가능",
       "drive_min": null,
-      "lat": null,
-      "lng": null,
+      "lat": 37.2567158,
+      "lng": 127.0902438,
       "road": null,
       "water": null,
       "sewer": null,
@@ -42786,7 +42616,9 @@
       "sunlight": null,
       "legal": null,
       "url": "https://www.onbid.co.kr/op/cltrpbancinf/cltrdtl/CltrDtlController/mvmnCltrDtl.do?onbidCltrno=2000704&onbidPbancNo=883155&pbctNo=10051830&pbctCdtnNo=5934519&cltrScrnGrpCd=0001&cltrPrptDivCd=0005",
-      "parcel_status": "provider_error"
+      "parcel_status": "provider_error",
+      "location_precision": "area",
+      "geocode_source": "OSM approximate locality (not property location)"
     },
     {
       "source": "온비드",
@@ -42841,8 +42673,8 @@
       "bid_end": "202606011600",
       "status": "수의계약가능",
       "drive_min": null,
-      "lat": null,
-      "lng": null,
+      "lat": 37.812704,
+      "lng": 126.7924168,
       "road": null,
       "water": null,
       "sewer": null,
@@ -42850,7 +42682,9 @@
       "sunlight": null,
       "legal": null,
       "url": "https://www.onbid.co.kr/op/cltrpbancinf/cltrdtl/CltrDtlController/mvmnCltrDtl.do?onbidCltrno=1973154&onbidPbancNo=863273&pbctNo=10023263&pbctCdtnNo=5830992&cltrScrnGrpCd=0001&cltrPrptDivCd=0005",
-      "parcel_status": "provider_error"
+      "parcel_status": "provider_error",
+      "location_precision": "area",
+      "geocode_source": "OSM approximate locality (not property location)"
     },
     {
       "source": "온비드",
@@ -42873,8 +42707,8 @@
       "bid_end": "202605261700",
       "status": "수의계약가능",
       "drive_min": null,
-      "lat": null,
-      "lng": null,
+      "lat": 37.3976904,
+      "lng": 126.9225717,
       "road": null,
       "water": null,
       "sewer": null,
@@ -42882,7 +42716,9 @@
       "sunlight": null,
       "legal": null,
       "url": "https://www.onbid.co.kr/op/cltrpbancinf/cltrdtl/CltrDtlController/mvmnCltrDtl.do?onbidCltrno=1973350&onbidPbancNo=883280&pbctNo=10052163&pbctCdtnNo=5942559&cltrScrnGrpCd=0001&cltrPrptDivCd=0005",
-      "parcel_status": "provider_error"
+      "parcel_status": "provider_error",
+      "location_precision": "area",
+      "geocode_source": "OSM approximate locality (not property location)"
     },
     {
       "source": "온비드",
@@ -42905,8 +42741,8 @@
       "bid_end": "202605261600",
       "status": "수의계약가능",
       "drive_min": null,
-      "lat": null,
-      "lng": null,
+      "lat": 37.2857563,
+      "lng": 127.1594247,
       "road": null,
       "water": null,
       "sewer": null,
@@ -42914,7 +42750,9 @@
       "sunlight": null,
       "legal": null,
       "url": "https://www.onbid.co.kr/op/cltrpbancinf/cltrdtl/CltrDtlController/mvmnCltrDtl.do?onbidCltrno=2002291&onbidPbancNo=883716&pbctNo=10054320&pbctCdtnNo=5947938&cltrScrnGrpCd=0001&cltrPrptDivCd=0005",
-      "parcel_status": "provider_error"
+      "parcel_status": "provider_error",
+      "location_precision": "area",
+      "geocode_source": "OSM approximate locality (not property location)"
     },
     {
       "source": "온비드",
@@ -42937,8 +42775,8 @@
       "bid_end": "202605261400",
       "status": "수의계약가능",
       "drive_min": null,
-      "lat": null,
-      "lng": null,
+      "lat": 36.9861984,
+      "lng": 126.8612618,
       "road": null,
       "water": null,
       "sewer": null,
@@ -42946,7 +42784,9 @@
       "sunlight": null,
       "legal": null,
       "url": "https://www.onbid.co.kr/op/cltrpbancinf/cltrdtl/CltrDtlController/mvmnCltrDtl.do?onbidCltrno=1984893&onbidPbancNo=868705&pbctNo=10036926&pbctCdtnNo=5904404&cltrScrnGrpCd=0001&cltrPrptDivCd=0005",
-      "parcel_status": "provider_error"
+      "parcel_status": "provider_error",
+      "location_precision": "area",
+      "geocode_source": "OSM approximate locality (not property location)"
     },
     {
       "source": "온비드",
@@ -42969,8 +42809,8 @@
       "bid_end": "202605041700",
       "status": "수의계약가능",
       "drive_min": null,
-      "lat": null,
-      "lng": null,
+      "lat": 37.35839,
+      "lng": 127.04901,
       "road": null,
       "water": null,
       "sewer": null,
@@ -42978,7 +42818,9 @@
       "sunlight": null,
       "legal": null,
       "url": "https://www.onbid.co.kr/op/cltrpbancinf/cltrdtl/CltrDtlController/mvmnCltrDtl.do?onbidCltrno=1750469&onbidPbancNo=882632&pbctNo=10050938&pbctCdtnNo=5923033&cltrScrnGrpCd=0001&cltrPrptDivCd=0005",
-      "parcel_status": "provider_error"
+      "parcel_status": "provider_error",
+      "location_precision": "area",
+      "geocode_source": "OSM approximate locality (not property location)"
     },
     {
       "source": "온비드",
@@ -43001,8 +42843,8 @@
       "bid_end": "202604301700",
       "status": "수의계약가능",
       "drive_min": null,
-      "lat": null,
-      "lng": null,
+      "lat": 37.6874224,
+      "lng": 127.4885107,
       "road": null,
       "water": null,
       "sewer": null,
@@ -43010,7 +42852,9 @@
       "sunlight": null,
       "legal": null,
       "url": "https://www.onbid.co.kr/op/cltrpbancinf/cltrdtl/CltrDtlController/mvmnCltrDtl.do?onbidCltrno=1980959&onbidPbancNo=866951&pbctNo=10032015&pbctCdtnNo=5872295&cltrScrnGrpCd=0001&cltrPrptDivCd=0005",
-      "parcel_status": "provider_error"
+      "parcel_status": "provider_error",
+      "location_precision": "area",
+      "geocode_source": "OSM approximate locality (not property location)"
     },
     {
       "source": "온비드",
@@ -43033,8 +42877,8 @@
       "bid_end": "202612281600",
       "status": "입찰준비중",
       "drive_min": null,
-      "lat": null,
-      "lng": null,
+      "lat": 37.2567158,
+      "lng": 127.0902438,
       "road": null,
       "water": null,
       "sewer": null,
@@ -43042,7 +42886,9 @@
       "sunlight": null,
       "legal": null,
       "url": "https://www.onbid.co.kr/op/cltrpbancinf/cltrdtl/CltrDtlController/mvmnCltrDtl.do?onbidCltrno=2087627&onbidPbancNo=917309&pbctNo=10126910&pbctCdtnNo=6309606&cltrScrnGrpCd=0001&cltrPrptDivCd=0005",
-      "parcel_status": "provider_error"
+      "parcel_status": "provider_error",
+      "location_precision": "area",
+      "geocode_source": "OSM approximate locality (not property location)"
     },
     {
       "source": "온비드",
@@ -43609,26 +43455,26 @@
   ],
   "parcels": {
     "status": "partial",
-    "checked_at": "2026-12-12T15:03:54.416212+00:00",
+    "checked_at": "2026-12-13T13:41:49.632200+00:00",
     "key_configured": true,
     "primary_provider": "경기부동산포털",
-    "verified_parcels": 90,
-    "verified_items": 362,
-    "unresolved_items": 934,
-    "requests": 119,
+    "verified_parcels": 89,
+    "verified_items": 356,
+    "unresolved_items": 935,
+    "requests": 120,
     "deferred_items": 0,
     "errors": {
-      "GYEONGGI_SEARCH_NETWORK_ERROR": 3,
-      "VWORLD_HTTP_502": 3
+      "VWORLD_HTTP_502": 3,
+      "GYEONGGI_SEARCH_NETWORK_ERROR": 3
     }
   },
   "enrichment": {
-    "geocoded": 984,
-    "parcel_geocoded": 362,
+    "geocoded": 987,
+    "parcel_geocoded": 356,
     "exact": 15,
-    "approximate": 607,
+    "approximate": 616,
     "routed": 0,
-    "unmatched": 312,
+    "unmatched": 304,
     "requests": 15,
     "provider": "경기부동산포털 / VWorld / OpenStreetMap Nominatim",
     "geocode_configured": true,
