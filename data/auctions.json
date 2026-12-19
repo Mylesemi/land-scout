@@ -132,7 +132,7 @@
       "주택": 892
     }
   },
-  "updated": "2026-12-18T05:44:28.971546+00:00",
+  "updated": "2026-12-19T05:32:54.000782+00:00",
   "status": "partial_verified",
   "source": "KAMCO Onbid real-estate list API",
   "items": [
@@ -20553,7 +20553,7 @@
       "name": "경기도 화성시 만세구 송산면 마산리 산 74-10 임야",
       "bid_start": "202612190900",
       "bid_end": "202612221800",
-      "status": "입찰준비중",
+      "status": "입찰진행중",
       "drive_min": null,
       "lat": 37.2404025479528,
       "lng": 126.68427263750534,
@@ -20587,7 +20587,7 @@
       "name": "경기도 화성시 만세구 송산면 마산리 산 74-10 임야",
       "bid_start": "202612190900",
       "bid_end": "202612221800",
-      "status": "입찰준비중",
+      "status": "입찰진행중",
       "drive_min": null,
       "lat": 37.2404025479528,
       "lng": 126.68427263750534,
@@ -43185,17 +43185,18 @@
   ],
   "parcels": {
     "status": "partial",
-    "checked_at": "2026-12-18T05:48:06.722540+00:00",
+    "checked_at": "2026-12-19T05:36:52.892736+00:00",
     "key_configured": true,
     "primary_provider": "경기부동산포털",
     "verified_parcels": 82,
     "verified_items": 348,
     "unresolved_items": 936,
-    "requests": 116,
+    "requests": 114,
     "deferred_items": 0,
     "errors": {
       "GYEONGGI_SEARCH_NETWORK_ERROR": 3,
-      "VWORLD_HTTP_502": 3
+      "VWORLD_HTTP_502": 2,
+      "VWORLD_NETWORK_ERROR": 1
     }
   },
   "enrichment": {
@@ -43205,7 +43206,7 @@
     "approximate": 601,
     "routed": 0,
     "unmatched": 320,
-    "requests": 14,
+    "requests": 0,
     "provider": "경기부동산포털 / VWorld / OpenStreetMap Nominatim",
     "geocode_configured": true,
     "route_configured": false
