@@ -122,7 +122,7 @@
     "rejected": {
       "missing_identifier": 0,
       "missing_price_or_area": 0,
-      "not_land": 2254,
+      "not_land": 2253,
       "not_gyeonggi": 0,
       "over_budget": 0,
       "not_sale": 0
@@ -132,7 +132,7 @@
       "주택": 892
     }
   },
-  "updated": "2026-12-19T05:32:54.000782+00:00",
+  "updated": "2026-12-20T05:24:10.153150+00:00",
   "status": "partial_verified",
   "source": "KAMCO Onbid real-estate list API",
   "items": [
@@ -43185,7 +43185,7 @@
   ],
   "parcels": {
     "status": "partial",
-    "checked_at": "2026-12-19T05:36:52.892736+00:00",
+    "checked_at": "2026-12-20T05:28:10.287146+00:00",
     "key_configured": true,
     "primary_provider": "경기부동산포털",
     "verified_parcels": 82,
@@ -43195,8 +43195,7 @@
     "deferred_items": 0,
     "errors": {
       "GYEONGGI_SEARCH_NETWORK_ERROR": 3,
-      "VWORLD_HTTP_502": 2,
-      "VWORLD_NETWORK_ERROR": 1
+      "VWORLD_HTTP_502": 3
     }
   },
   "enrichment": {
