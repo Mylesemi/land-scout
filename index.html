@@ -15,10 +15,10 @@
   gtag('config', 'G-CVFCN7ZP28');
 </script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="./styles.css?v=20261221-daangn-shortcut">
+<link rel="stylesheet" href="./styles.css?v=20261221-source-links">
 <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script defer src="./app-data.js?v=20261130-workshop"></script>
-<script defer src="./app.js?v=20261221-daangn-shortcut"></script>
+<script defer src="./app-data.js?v=20261221-source-links"></script>
+<script defer src="./app.js?v=20261221-source-links"></script>
 </head>
 <body data-view="map">
 <svg class="svg-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -91,7 +91,7 @@
     <div class="map-legend"><span><i class="key parcel"></i>필지 경계</span><span><i class="key exact"></i>지번 위치</span><span id="areaKey" hidden><i class="key area"></i>지역 참고 위치</span><button id="legendInfo" type="button" aria-label="경계·위치 정보 안내 열기">?</button></div>
     <p class="map-notice" id="mapNotice" role="status">지도를 준비하고 있어요.</p>
     <p class="tile-status" id="tileStatus" role="status" hidden>배경 지도를 불러오지 못했어요. 매물의 네이버 지도 링크로 위치를 확인할 수 있어요.</p>
-    <div class="mobile-preview" id="mobilePreview" hidden><span class="preview-eyebrow"></span><strong id="previewPrice"></strong><span id="previewAddress"></span><button id="previewOpen" type="button">선택한 매물 보기 <svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg></button></div>
+    <div class="mobile-preview" id="mobilePreview" hidden><span class="preview-eyebrow"></span><strong id="previewPrice"></strong><span id="previewAddress"></span><div class="preview-actions"><button id="previewOpen" type="button">선택한 매물 보기 <svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg></button><span id="previewSource"></span></div></div>
   </section>
 </main>
 <button class="view-toggle" id="viewToggle" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-list"/></svg><span id="viewToggleLabel">목록 보기</span><span id="mobileCount">—</span></button>

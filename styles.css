@@ -2223,3 +2223,13 @@ svg.icon {
 .filter-pill.daangn-shortcut { background:#fff1e6; border-color:#ffbf94; color:#883b12; font-weight:800; }
 .filter-pill.daangn-shortcut[aria-pressed=true] { background:#913b16; color:#fff; border-color:#913b16; }
 .daangn-count { font-size:.78em; font-variant-numeric:tabular-nums; }
+
+.lot-source-row { margin-top: 5px; }
+.lot-source { display:inline-flex; align-items:center; gap:4px; min-height:32px; padding:3px 9px; border:1px solid #d9e5f0; border-radius:6px; color:#294b84; font-size:11px; font-weight:700; text-decoration:none; }
+.lot-source:hover { background:#edf4fd; text-decoration:underline; }
+.lot-source:focus-visible { outline:2px solid #2b559b; outline-offset:2px; }
+.lot-source-missing { color:#606e7e; font-size:11px; }
+.popup-source-row + .popup-source-row { border-top:1px solid #e3ebf5; padding-top:4px; }
+.popup-source { margin:3px 0 6px; }
+.preview-actions { display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; }
+.preview-source { border:0; padding-inline:0; min-height:30px; }

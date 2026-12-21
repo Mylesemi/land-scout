@@ -143,10 +143,25 @@
     search.searchParams.set('srchCltrMnmtNo',String(lot.lot_id));
     return {url:search.href,direct:false};
   }
+  function listingSource(lot) {
+    if (lot.market!=='sale') {
+      const result=onbidDestination(lot);
+      return {...result,label:result.direct ? '온비드 물건 상세' : '온비드 물건번호 검색',provider:'온비드'};
+    }
+    try {
+      const url=new URL(lot.url);
+      if (!['http:','https:'].includes(url.protocol) || url.username || url.password) return null;
+      const provider=lot.publicSale ? 'LH' :
+        url.hostname==='realty.daangn.com' && /^\/articles\/[1-9]\d*\/?$/.test(url.pathname) ? '당근' :
+        url.hostname==='land.naver.com' || url.hostname.endsWith('.land.naver.com') ? '네이버 부동산' :
+        url.hostname==='fbo.or.kr' || url.hostname==='www.fbo.or.kr' ? '농지거래e음' : '';
+      return {url:url.href,provider,label:lot.publicSale ? 'LH 매각 공고' : provider ? provider+' 원문' : '등록한 매물 원문'};
+    } catch (_) { return null; }
+  }
   function showMapPosition(type,locationFilter) {
     return type==='parcel' || type==='exact' || type==='area' && locationFilter==='area';
   }
-  const api={matchesPrice,normalizeSale,workshopLandKind,workshopCandidate,bidTimestamp,groupLots,kstDate,validScheduleRange,bidPhase,matchesSchedule,filterLotsBySchedule,routeEstimate,onbidDestination,showMapPosition};
+  const api={matchesPrice,normalizeSale,workshopLandKind,workshopCandidate,bidTimestamp,groupLots,kstDate,validScheduleRange,bidPhase,matchesSchedule,filterLotsBySchedule,routeEstimate,onbidDestination,listingSource,showMapPosition};
   if (typeof module!=='undefined' && module.exports) module.exports=api;
   else root.LandScoutData=api;
 })(typeof window==='undefined'?globalThis:window);

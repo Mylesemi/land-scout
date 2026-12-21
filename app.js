@@ -74,6 +74,7 @@ function updatePreview() {
   $('mobilePreview').querySelector('.preview-eyebrow').textContent=priceBasis(lot)+' · '+lotLocationLabel(lot);
   $('previewPrice').textContent=compactMoney(lot.min_price);
   $('previewAddress').textContent=(route ? '차량 약 '+driveMinutes(route)+' · ' : '')+shortAddress(lot);
+  $('previewSource').innerHTML=sourceLinkMarkup(lot,'preview-source');
 }
 function revealCard(key) {
   const index=visibleLots.findIndex(lot=>recordKey(lot)===key);
@@ -98,7 +99,7 @@ const point = lot => {
   const lat = Number(lot.lat), lng = Number(lot.lng);
   return Number.isFinite(lat) && Number.isFinite(lng) && lat >= 33 && lat <= 39.5 && lng >= 124 && lng <= 132 ? [lat, lng] : null;
 };
-const {matchesPrice,normalizeSale,workshopLandKind,workshopCandidate,bidTimestamp,bidPhase,groupLots,kstDate,validScheduleRange,filterLotsBySchedule,routeEstimate,onbidDestination,showMapPosition} = LandScoutData;
+const {matchesPrice,normalizeSale,workshopLandKind,workshopCandidate,bidTimestamp,bidPhase,groupLots,kstDate,validScheduleRange,filterLotsBySchedule,routeEstimate,listingSource,showMapPosition} = LandScoutData;
 const driveRoute=lot=>routeEstimate(lot,driveRoutes);
 const driveSeconds=lot=>driveRoute(lot)?.seconds ?? Infinity;
 const driveMinutes=route=>Math.max(1,Math.ceil(route.seconds/60))+'분';
@@ -285,11 +286,16 @@ function markerIcon(entry, selected) {
     iconSize:[width,33],iconAnchor:[width/2,38],popupAnchor:[0,-36]
   });
 }
+function sourceLinkMarkup(lot, extraClass='') {
+  const source=listingSource(lot);
+  if (!source) return '<span class="lot-source-missing">출처 미확인</span>';
+  return '<a class="lot-source '+extraClass+'" href="'+esc(source.url)+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc(source.label+' · '+shortAddress(lot)+' (새 탭)')+'">'+esc(source.label)+' <span aria-hidden="true">↗</span></a>';
+}
 function popupContent(rows,type) {
   const approximate=rows.some(row=>locationType(row.lot)==='area');
   return '<span class="popup-heading">'+esc(locationLabel[type] || '주변 매물')+' · '+rows.length+'건</span>'+
     (approximate ? '<p>지역 참고 위치는 지번 검색으로 실제 위치를 확인하세요.</p>' : '')+
-    '<div class="popup-items">'+rows.map(row=>'<button type="button" class="popup-lot" data-record="'+esc(row.key)+'"><b>'+compactMoney(row.lot.min_price)+'</b>'+esc(shortAddress(row.lot))+'<br><small>'+priceBasis(row.lot)+' · '+esc(row.lot.property_type)+' · '+esc(lotLocationLabel(row.lot))+(row.lot.share ? ' · 지분 매각' : '')+'</small></button>').join('')+'</div>';
+    '<div class="popup-items">'+rows.map(row=>'<div class="popup-source-row"><button type="button" class="popup-lot" data-record="'+esc(row.key)+'"><b>'+compactMoney(row.lot.min_price)+'</b>'+esc(shortAddress(row.lot))+'<br><small>'+priceBasis(row.lot)+' · '+esc(row.lot.property_type)+' · '+esc(lotLocationLabel(row.lot))+(row.lot.share ? ' · 지분 매각' : '')+'</small></button>'+sourceLinkMarkup(row.lot,'popup-source')+'</div>').join('')+'</div>';
 }
 function markerPosition(group) {
   const entry=map.getZoom()>=16 && group.entries.find(item=>item.rows.some(row=>row.key===selectedKey));
@@ -458,7 +464,7 @@ function createCard(lot) {
     '<div class="price-row"><strong class="price" title="'+money(lot.min_price)+'">'+compactMoney(lot.min_price)+'</strong><span class="price-label">'+(lot.matching_round_count ? '선택 일정 입찰가' : priceBasis(lot))+'</span></div>'+
     '<h3>'+esc(lot.publicSale ? lot.name : shortAddress(lot))+'</h3><p class="property-meta">'+area+'</p>'+
     '<div class="badges"><span class="badge '+type+'">'+lotLocationLabel(lot)+'</span>'+(route ? '<span class="badge drive-badge">차량 약 '+driveMinutes(route)+'</span>' : '')+(lot.share ? '<span class="badge share">지분 매각</span>' : '')+(lot.multiple_parcels ? '<span class="badge">'+(type==='parcel' ? '여러 필지 · 대표 경계' : '여러 필지')+'</span>' : '')+badges+'</div>'+
-    '<div class="card-bottom"><p class="schedule"><b>'+esc(schedule)+'</b>'+esc(status)+'</p>'+mapAction+'</div>'+
+    '<div class="card-bottom"><p class="schedule"><b>'+esc(schedule)+'</b>'+esc(status)+'</p>'+mapAction+'</div><div class="lot-source-row">'+sourceLinkMarkup(lot)+'</div>'+
     '<details class="lot-details"><summary>'+(sale ? '매매·상세 정보' : '입찰·상세 정보')+'</summary><div class="lot-details-content"><p class="full-name">'+esc(lot.name || lot.address)+'</p><p class="schedule-full">'+
     (sale ? priceBasis(lot)+' <b>'+money(lot.min_price)+'</b>' : '표시 일정의 최저입찰가 <b>'+money(lot.min_price)+'</b><br>시작 '+fmtBid(lot.bid_start)+'<br>종료 '+fmtBid(lot.bid_end))+'</p><div class="lot-actions"></div><dl></dl></div></details>';
   card.querySelector('.favorite-button').addEventListener('click',()=>toggleSaved(lot));
@@ -487,7 +493,6 @@ function createCard(lot) {
     if (lot.publicSale) {
       card.querySelector('.full-name').textContent=lot.road_address+' · '+lot.name;
       card.querySelector('.schedule-full').append(document.createElement('br'),'계약 가능 여부는 LH 원문에서 확인하세요.');
-      appendLink(lot.url,'LH 매각 공고 및 잔여세대 ↗');
       return card;
     }
     if (lot.curatedSale) {
@@ -495,10 +500,8 @@ function createCard(lot) {
       if (lot.area>0) summary.append(document.createElement('br'),'평당 약 '+Math.round(lot.min_price/(lot.area/3.305785)/10000)+'만원');
       if (lot.appraisal>0) summary.append(document.createElement('br'),'매도인 표기 감정가 '+money(lot.appraisal));
       if (lot.listing_checked_at) summary.append(document.createElement('br'),'원문 호가 확인 '+lot.listing_checked_at+' · 거래 가능 여부는 원문 문의');
-      appendLink(lot.url,isDaangn(lot) ? '당근 매물 원문 ↗' : '매물 원문 ↗');
       return card;
     }
-    appendLink(lot.url,'등록한 매물 원문 ↗');
     const edit=document.createElement('button');
     edit.type='button';edit.textContent='수정';
     edit.addEventListener('click',()=>openSaleForm(personalSales.find(item=>item.lot_id===lot.lot_id)));
@@ -512,8 +515,7 @@ function createCard(lot) {
     actions.append(edit,remove);
     return card;
   }
-  const onbid=onbidDestination(lot);
-  appendLink(onbid.url,onbid.direct ? '온비드 물건 상세 ↗' : '온비드에서 검색 ↗');
+  const onbid=listingSource(lot);
   if (!onbid.direct) {
     const copy=document.createElement('button');
     copy.type='button';copy.textContent='물건번호 복사';
