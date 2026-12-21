@@ -48,7 +48,7 @@
       "category": "대지",
       "listing_source": "당근 직거래",
       "url": "https://realty.daangn.com/articles/4805449",
-      "listing_checked_at": "2026-11-30",
+      "listing_checked_at": "2026-12-21",
       "workshop_notes": {
         "building": "정온 관리구역으로 안내",
         "road": "51-2 도로 필지 함께 매각"
@@ -71,7 +71,7 @@
       "category": "전",
       "listing_source": "당근 중개 매물",
       "url": "https://realty.daangn.com/articles/4872740",
-      "listing_checked_at": "2026-11-30",
+      "listing_checked_at": "2026-12-21",
       "workshop_notes": {
         "building": "계획·생산관리지역과 정온 관리구역으로 안내",
         "road": "약 3.2m 포장도로에 접한다고 안내"
@@ -92,7 +92,7 @@
       "category": "전",
       "listing_source": "당근 중개 매물",
       "url": "https://realty.daangn.com/articles/3614460",
-      "listing_checked_at": "2026-11-30",
+      "listing_checked_at": "2026-12-21",
       "workshop_notes": {
         "building": "관리지역으로 안내"
       },
@@ -107,12 +107,12 @@
       "name": "죽산면 당목리 전",
       "property_type": "토지",
       "address": "경기도 안성시 죽산면 당목리 990",
-      "min_price": 94000000,
+      "min_price": 93000000,
       "area": 872.7,
       "category": "전",
       "listing_source": "당근 직거래",
       "url": "https://realty.daangn.com/articles/3610018",
-      "listing_checked_at": "2026-11-30",
+      "listing_checked_at": "2026-12-21",
       "workshop_notes": {
         "building": "계획관리지역으로 안내",
         "road": "농로에 접한다고 안내. 990·996 두 필지"
@@ -134,7 +134,7 @@
       "category": "대지",
       "listing_source": "당근 중개 매물",
       "url": "https://realty.daangn.com/articles/4513585",
-      "listing_checked_at": "2026-11-30",
+      "listing_checked_at": "2026-12-21",
       "workshop_notes": {
         "building": "계획관리지역·성장관리계획구역으로 안내",
         "road": "포장도로에 접한다고 안내"
@@ -150,7 +150,7 @@
       "category": "전",
       "listing_source": "당근 중개 매물",
       "url": "https://realty.daangn.com/articles/3158498",
-      "listing_checked_at": "2026-11-30",
+      "listing_checked_at": "2026-12-21",
       "workshop_notes": {
         "building": "도시지역으로 안내",
         "road": "도로 접합과 차량 진입 가능으로 안내"
@@ -166,9 +166,71 @@
       "category": "대지",
       "listing_source": "당근 중개 매물",
       "url": "https://realty.daangn.com/articles/5163299",
-      "listing_checked_at": "2026-11-30",
+      "listing_checked_at": "2026-12-21",
       "workshop_notes": {
         "building": "자연녹지지역으로 안내"
+      }
+    },
+    {
+      "lot_id": "sale:daangn-4814476",
+      "name": "남사읍 북리 답",
+      "property_type": "토지",
+      "address": "경기도 용인시 처인구 남사읍 북리",
+      "min_price": 130000000,
+      "area": 382,
+      "category": "답",
+      "listing_source": "당근 중개 매물",
+      "url": "https://realty.daangn.com/articles/4814476",
+      "listing_checked_at": "2026-12-21",
+      "workshop_notes": {
+        "building": "게시글에 개발행위 제한과 건축 불가로 표기",
+        "road": "도로 접합은 게시글 기준"
+      }
+    },
+    {
+      "lot_id": "sale:daangn-4789768",
+      "name": "송산면 지화리 전",
+      "property_type": "토지",
+      "address": "경기도 화성시 만세구 송산면 지화리",
+      "min_price": 110000000,
+      "area": 330.57,
+      "category": "전",
+      "listing_source": "당근 중개 매물",
+      "url": "https://realty.daangn.com/articles/4789768",
+      "listing_checked_at": "2026-12-21",
+      "workshop_notes": {
+        "building": "농림지역으로 표기. 기존 농막·비닐하우스의 신고와 이용 조건 확인 필요"
+      }
+    },
+    {
+      "lot_id": "sale:daangn-5361173",
+      "name": "향남읍 갈천리 대지",
+      "property_type": "토지",
+      "address": "경기도 화성시 만세구 향남읍 갈천리",
+      "min_price": 315000000,
+      "area": 737,
+      "category": "대지",
+      "listing_source": "당근 직거래",
+      "url": "https://realty.daangn.com/articles/5361173",
+      "listing_checked_at": "2026-12-21",
+      "workshop_notes": {
+        "water": "게시글에 수도·정화조 설치로 표기",
+        "power": "게시글에 전기 설치로 표기"
+      }
+    },
+    {
+      "lot_id": "sale:daangn-4538194",
+      "name": "역북동 전",
+      "property_type": "토지",
+      "address": "경기도 용인시 처인구 역북동",
+      "min_price": 270000000,
+      "area": 634.7,
+      "category": "전",
+      "listing_source": "당근 직거래",
+      "url": "https://realty.daangn.com/articles/4538194",
+      "listing_checked_at": "2026-12-21",
+      "workshop_notes": {
+        "road": "게시글에 도로 접합으로 표기. 법정 접도와 건축 허가 별도 확인 필요"
       }
     }
   ],

@@ -194,6 +194,8 @@ function currentPublicSales(now) {
 function validListingDate(value) {
   return typeof value==='string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
 }
+const isDaangn = lot => /^https:\/\/realty\.daangn\.com\/articles\/[1-9]\d*$/.test(lot.url || '');
+const isSaleMarket = market => market==='sale' || market==='daangn';
 function currentPrivateSales() {
   return (publishedSales?.private_items || []).flatMap(item=>{
     const parsed=normalizeSale(item);
@@ -236,8 +238,9 @@ function chooseRows() {
   const kind = $('kind').value, precision = $('location').value, sort=$('sort').value;
   const now=Date.now();
   const market=$('market').value, priceRanges=selectedPriceRanges(priceSelection);
-  const auctions=market==='sale' ? [] : filterLotsBySchedule(lots,scheduleFilters,now,priceRanges);
-  const sales=market==='auction' ? [] : [...personalSales.map(locateSale),...currentPublicSales(now),...currentPrivateSales()].filter(lot=>matchesPrice(lot,priceRanges));
+  const auctions=isSaleMarket(market) ? [] : filterLotsBySchedule(lots,scheduleFilters,now,priceRanges);
+  const sales=(market==='auction' ? [] : market==='daangn' ? currentPrivateSales().filter(isDaangn) :
+    [...personalSales.map(locateSale),...currentPublicSales(now),...currentPrivateSales()]).filter(lot=>matchesPrice(lot,priceRanges));
   const excluded=new Set(workshopMode ? publishedSales?.workshop_exclusions : []);
   const buildingLandOnly=$('buildingLandOnly').checked;
   const rows = [...auctions,...sales].filter(lot =>
@@ -247,7 +250,7 @@ function chooseRows() {
     (kind === 'all' || lot.property_type === kind) &&
     (precision === 'all' || precision === 'exact' && ['exact','parcel'].includes(locationType(lot)) || precision === locationType(lot)) &&
     (!$('excludeShares').checked || !lot.share) &&
-    (!query || [lot.name,lot.address,lot.lot_id,lot.category].join(' ').toLocaleLowerCase('ko-KR').includes(query))
+    (!query || [lot.name,lot.address,lot.lot_id,lot.category,lot.listing_source].join(' ').toLocaleLowerCase('ko-KR').includes(query))
   );
   const ranks = {parcel:0,exact:1,area:2,unknown:3};
   const deadline=lot=>{
@@ -492,7 +495,7 @@ function createCard(lot) {
       if (lot.area>0) summary.append(document.createElement('br'),'평당 약 '+Math.round(lot.min_price/(lot.area/3.305785)/10000)+'만원');
       if (lot.appraisal>0) summary.append(document.createElement('br'),'매도인 표기 감정가 '+money(lot.appraisal));
       if (lot.listing_checked_at) summary.append(document.createElement('br'),'원문 호가 확인 '+lot.listing_checked_at+' · 거래 가능 여부는 원문 문의');
-      appendLink(lot.url,'매물 원문 ↗');
+      appendLink(lot.url,isDaangn(lot) ? '당근 매물 원문 ↗' : '매물 원문 ↗');
       return card;
     }
     appendLink(lot.url,'등록한 매물 원문 ↗');
@@ -543,19 +546,19 @@ function render({preserveMap=false,keepMapView=false}={}) {
   const publicSales=currentPublicSales(Date.now());
   const privateSales=currentPrivateSales();
   const savedCount=[...lots,...personalSales,...publicSales,...privateSales].filter(savedLot).length;
-  const saleOnly=$('market').value==='sale';
+  const saleOnly=isSaleMarket($('market').value);
   $('saleTools').hidden=!saleOnly || workshopMode;
   $('workshopTools').hidden=!workshopMode;
   const lastPrivateCheck=privateSales.map(lot=>lot.listing_checked_at).filter(validListingDate).sort().at(-1);
   document.querySelectorAll('[data-private-sales-status]').forEach(node=>{
     node.hidden=!lastPrivateCheck;
-    if (lastPrivateCheck) node.textContent='당근 후보 최근 원문 확인 '+lastPrivateCheck+' · 현재 호가와 판매 여부는 원문에서 확인';
+    if (lastPrivateCheck) node.textContent='당근 공개 후보 '+privateSales.filter(isDaangn).length+'건 · 최근 원문 대조 '+lastPrivateCheck+' · 실시간 판매 여부는 원문에서 확인';
   });
   $('workshopFilter').setAttribute('aria-pressed',String(workshopMode));
   $('sort').querySelector('[value="workshop"]').hidden=!workshopMode;
   $('kind').disabled=workshopMode;
   const ranges=selectedPriceRanges(priceSelection);
-  $('showPublicSales').hidden=!publicSales.length || publicSales.some(lot=>matchesPrice(lot,ranges));
+  $('showPublicSales').hidden=$('market').value==='daangn' || !publicSales.length || publicSales.some(lot=>matchesPrice(lot,ranges));
   $('count').textContent=visibleLots.length;
   $('allCount').textContent=filtered.length; $('mappedCount').textContent=mapped;
   $('savedTabCount').textContent=filtered.filter(savedLot).length; $('savedCount').textContent=savedCount;
@@ -728,7 +731,7 @@ let searchTimer;
 $('search').addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>{selectedKey=null;page=1;render();$('listScroll').scrollTop=0;},180);});
 ['market','kind','location','sort','excludeShares','buildingLandOnly'].forEach(id=>$(id).addEventListener('change',()=>{
   selectedKey=null;page=1;
-  if (id==='market' && $('market').value==='sale' && mobileLayout.matches) setView('list');
+  if (id==='market' && isSaleMarket($('market').value) && mobileLayout.matches) setView('list');
   render();$('listScroll').scrollTop=0;
 }));
 $('showPublicSales').addEventListener('click',()=>{
@@ -864,7 +867,7 @@ function fillScheduleForm(filters) {
 function updateScheduleLabel() {
   const {phase,basis,from,to}=scheduleFilters;
   const active=phase!=='all' || Boolean(from || to);
-  $('scheduleButton').disabled=$('market').value==='sale';
+  $('scheduleButton').disabled=isSaleMarket($('market').value);
   $('scheduleButton').classList.toggle('is-active',active && !$('scheduleButton').disabled);
   const shortDate=value=>value ? value.slice(2).replaceAll('-','.') : '';
   const period=from || to ? (basis==='start' ? '시작 ' : '마감 ')+(from && from===to ? shortDate(from) : shortDate(from)+'~'+shortDate(to)) : '';
@@ -906,6 +909,11 @@ if (!map) {
 load();
 const pageURL=new URL(location.href);
 if (pageURL.searchParams.get('workshop')==='1') setWorkshopMode(true);
+if (pageURL.searchParams.get('source')==='daangn') {
+  $('market').value='daangn';$('sort').value=workshopMode ? 'workshop' : 'price';
+  if (!workshopMode) priceSelection={bands:[],cap:MAX_PRICE};
+  setView('list');render();
+}
 const incomingSale=pageURL.searchParams.get('addSale');
 if (/^[1-9]\d{0,14}$/.test(incomingSale || '')) {
   if (!workshopMode) setWorkshopMode(true);
