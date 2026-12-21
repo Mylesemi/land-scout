@@ -132,7 +132,7 @@
       "주택": 900
     }
   },
-  "updated": "2026-12-21T05:58:05.049790+00:00",
+  "updated": "2026-12-21T06:08:58.021580+00:00",
   "status": "partial_verified",
   "source": "KAMCO Onbid real-estate list API",
   "items": [
@@ -43073,7 +43073,7 @@
   ],
   "parcels": {
     "status": "partial",
-    "checked_at": "2026-12-21T06:01:59.674136+00:00",
+    "checked_at": "2026-12-21T06:13:04.960820+00:00",
     "key_configured": true,
     "primary_provider": "경기부동산포털",
     "verified_parcels": 81,
