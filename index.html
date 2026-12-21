@@ -15,10 +15,10 @@
   gtag('config', 'G-CVFCN7ZP28');
 </script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="./styles.css?v=20261130-workshop">
+<link rel="stylesheet" href="./styles.css?v=20261221-daangn-shortcut">
 <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script defer src="./app-data.js?v=20261130-workshop"></script>
-<script defer src="./app.js?v=20261221-daangn"></script>
+<script defer src="./app.js?v=20261221-daangn-shortcut"></script>
 </head>
 <body data-view="map">
 <svg class="svg-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -41,6 +41,7 @@
 </header>
 <nav class="filter-bar" aria-label="매물 검색 조건">
   <div class="filter-scroll">
+    <button id="daangnShortcut" class="filter-pill daangn-shortcut" type="button" aria-pressed="false"><span aria-hidden="true">🥕</span> 당근 매물 <span id="daangnCount" class="daangn-count" hidden></span></button>
     <button id="workshopFilter" class="filter-pill workshop-filter" type="button" aria-pressed="false" aria-controls="workshopTools">주말농장·작업실</button>
     <label class="filter-select market-select"><span class="sr-only">거래 방식</span><select id="market"><option value="all">거래 방식 전체</option><option value="auction">온비드 공매</option><option value="sale">일반 매매</option><option value="daangn">당근 매매만</option></select></label>
     <button id="driveFilter" class="filter-pill drive-filter" type="button" aria-pressed="false" title="힐스테이트서천 인근 도로부터 예상 운전 30분 이내">차량 30분</button>

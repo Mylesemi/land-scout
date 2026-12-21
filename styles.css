@@ -2218,3 +2218,8 @@ svg.icon {
 .workshop-details h4 {margin:0 0 7px;font-size:12px;color:#215c48}
 .workshop-details dl {margin:0}
 .sale-land-fields:not([hidden]) {display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* A first-position shortcut stays visible on the narrow map toolbar. */
+.filter-pill.daangn-shortcut { background:#fff1e6; border-color:#ffbf94; color:#883b12; font-weight:800; }
+.filter-pill.daangn-shortcut[aria-pressed=true] { background:#913b16; color:#fff; border-color:#913b16; }
+.daangn-count { font-size:.78em; font-variant-numeric:tabular-nums; }

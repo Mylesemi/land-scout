@@ -545,6 +545,11 @@ function render({preserveMap=false,keepMapView=false}={}) {
   const mapped=filtered.filter(isMappable).length;
   const publicSales=currentPublicSales(Date.now());
   const privateSales=currentPrivateSales();
+  const daangnCount=privateSales.filter(isDaangn).length;
+  const daangnActive=$('market').value==='daangn';
+  $('daangnShortcut').setAttribute('aria-pressed',String(daangnActive));
+  $('daangnCount').hidden=daangnCount===0;
+  $('daangnCount').textContent=daangnCount;
   const savedCount=[...lots,...personalSales,...publicSales,...privateSales].filter(savedLot).length;
   const saleOnly=isSaleMarket($('market').value);
   $('saleTools').hidden=!saleOnly || workshopMode;
@@ -552,7 +557,7 @@ function render({preserveMap=false,keepMapView=false}={}) {
   const lastPrivateCheck=privateSales.map(lot=>lot.listing_checked_at).filter(validListingDate).sort().at(-1);
   document.querySelectorAll('[data-private-sales-status]').forEach(node=>{
     node.hidden=!lastPrivateCheck;
-    if (lastPrivateCheck) node.textContent='당근 공개 후보 '+privateSales.filter(isDaangn).length+'건 · 최근 원문 대조 '+lastPrivateCheck+' · 실시간 판매 여부는 원문에서 확인';
+    if (lastPrivateCheck) node.textContent='당근 공개 후보 '+daangnCount+'건 · 최근 원문 대조 '+lastPrivateCheck+' · 실시간 판매 여부는 원문에서 확인';
   });
   $('workshopFilter').setAttribute('aria-pressed',String(workshopMode));
   $('sort').querySelector('[value="workshop"]').hidden=!workshopMode;
@@ -564,7 +569,7 @@ function render({preserveMap=false,keepMapView=false}={}) {
   $('savedTabCount').textContent=filtered.filter(savedLot).length; $('savedCount').textContent=savedCount;
   $('mobileCount').textContent=visibleLots.length;
   $('scopeLabel').textContent={all:'전체 매물',mapped:'지도에 표시된 매물',saved:'관심 매물'}[scope];
-  $('listHint').textContent=driveOnly ? '힐스테이트서천 기준 차량 30분 이내'+(searchBounds ? ' · 지정한 지도 범위' : '') : searchBounds ? '지정한 지도 범위에서 '+filtered.length+'건' : scope==='saved' ? '관심 매물은 이 브라우저에 저장돼요.' : '전체 '+filtered.length+'건 중 지도 '+mapped+'건 · 나머지는 목록에서 확인';
+  $('listHint').textContent=daangnActive && scope==='all' && !driveOnly && !searchBounds ? '당근 매물 '+filtered.length+'건 · 정확한 위치가 확인되지 않은 매물도 목록에서 확인' : driveOnly ? '힐스테이트서천 기준 차량 30분 이내'+(searchBounds ? ' · 지정한 지도 범위' : '') : searchBounds ? '지정한 지도 범위에서 '+filtered.length+'건' : scope==='saved' ? '관심 매물은 이 브라우저에 저장돼요.' : '전체 '+filtered.length+'건 중 지도 '+mapped+'건 · 나머지는 목록에서 확인';
   $('areaKey').hidden=$('location').value!=='area';
   $('driveFilter').setAttribute('aria-pressed',String(driveOnly));
   document.querySelectorAll('[data-clear-area]').forEach(button=>{button.hidden=!searchBounds;});
@@ -601,12 +606,12 @@ function render({preserveMap=false,keepMapView=false}={}) {
   updateSelection();
 }
 
-function resetFilters({workshop=false}={}) {
+function resetFilters({workshop=false,daangn=false}={}) {
   workshopMode=workshop;
   $('buildingLandOnly').checked=false;
-  $('search').value='';priceSelection=workshop ? {bands:[],cap:WORKSHOP_START_PRICE} : defaultPriceSelection();
-  $('kind').value=workshop ? '토지' : 'all';$('market').value='all';
-  $('location').value='all'; $('sort').value=workshop ? 'workshop' : 'location'; $('excludeShares').checked=workshop;
+  $('search').value='';priceSelection=workshop || daangn ? {bands:[],cap:workshop ? WORKSHOP_START_PRICE : MAX_PRICE} : defaultPriceSelection();
+  $('kind').value=workshop || daangn ? '토지' : 'all';$('market').value=daangn ? 'daangn' : 'all';
+  $('location').value='all'; $('sort').value=workshop ? 'workshop' : daangn ? 'price' : 'location'; $('excludeShares').checked=workshop;
   scheduleFilters=defaultSchedule();driveOnly=false;searchBounds=null;scope='all';selectedKey=null;page=1;render();$('listScroll').scrollTop=0;
 }
 function setWorkshopMode(workshop) {
@@ -712,6 +717,11 @@ async function load() {
 document.querySelector('.skip-link').addEventListener('click',event=>{event.preventDefault();setView('list');$('resultsHeading').focus();});
 $('refresh').addEventListener('click',load);
 $('reset').addEventListener('click',()=>resetFilters());
+$('daangnShortcut').addEventListener('click',()=>{
+  setView('list');
+  resetFilters({daangn:true});
+  $('resultsHeading').focus({preventScroll:true});
+});
 $('workshopFilter').addEventListener('click',()=>{
   setWorkshopMode(!workshopMode);
 });
@@ -908,12 +918,11 @@ if (!map) {
 }
 load();
 const pageURL=new URL(location.href);
-if (pageURL.searchParams.get('workshop')==='1') setWorkshopMode(true);
+const startWorkshop=pageURL.searchParams.get('workshop')==='1';
 if (pageURL.searchParams.get('source')==='daangn') {
-  $('market').value='daangn';$('sort').value=workshopMode ? 'workshop' : 'price';
-  if (!workshopMode) priceSelection={bands:[],cap:MAX_PRICE};
-  setView('list');render();
-}
+  setView('list');
+  resetFilters({workshop:startWorkshop,daangn:true});
+} else if (startWorkshop) setWorkshopMode(true);
 const incomingSale=pageURL.searchParams.get('addSale');
 if (/^[1-9]\d{0,14}$/.test(incomingSale || '')) {
   if (!workshopMode) setWorkshopMode(true);
