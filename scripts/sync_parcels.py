@@ -13,6 +13,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from location_utils import candidate_pnu, parcel_address, valid_pnu
+from legal_dong_codes import DATA_NAME, load_index, offline_pnu
 
 INPUT = Path("data/auctions.json")
 OUTPUT = Path("data/parcels.geojson")
@@ -244,6 +245,12 @@ def fetch_gyeonggi_parcel(pnu, address):
     return None
 
 
+def parcel_target(item):
+    if str(item.get("lot_id", "")).startswith("sale:"):
+        return parcel_address(item.get("address"))
+    return parcel_address(item.get("name")) or parcel_address(item.get("address"))
+
+
 def main():
     data = json.loads(INPUT.read_text(encoding="utf-8"))
     previous = json.loads(OUTPUT.read_text(encoding="utf-8")) if OUTPUT.exists() else {}
@@ -255,16 +262,18 @@ def main():
     market_items = market.get("items", [])
     direct_items = direct.get("private_items", [])
     combined = data.get("items", []) + market_items + direct_items
+    legal_codes = load_index(INPUT.parent / DATA_NAME)
+    offline_matches = 0
     cached = {str(f.get("properties", {}).get("pnu")): f for f in previous.get("features", [])
               if valid_pnu(f.get("properties", {}).get("pnu")) and valid_geometry(f.get("geometry"))}
     features, errors, attempts, unresolved, deferred = {}, {}, 0, 0, 0
     failures = {"gyeonggi": 0, "gyeonggi_search": 0, "vworld": 0}
     resolved_addresses, attempted_parcels = {}, {}
-    addresses = {(parcel_address(x.get("name")) or parcel_address(x.get("address")) or {}).get("address")
+    addresses = {(parcel_target(x) or {}).get("address")
                  for x in combined}
     lookup_history = {k: v for k, v in (previous.get("lookup_attempts") or {}).items() if k in addresses}
     ordered = sorted(combined,
-                     key=lambda x: (lookup_history.get((parcel_address(x.get("name")) or parcel_address(x.get("address")) or {}).get("address"), ""), 0 if str(x.get("lot_id","")).startswith("sale:") else 1))
+                     key=lambda x: (lookup_history.get((parcel_target(x) or {}).get("address"), ""), 0 if str(x.get("lot_id","")).startswith("sale:") else 1))
 
     def record_error(provider, exc):
         code = provider.upper() + "_" + str(exc)
@@ -275,8 +284,10 @@ def main():
         print("Cadastral provider unavailable:", code, flush=True)
 
     for item in ordered:
-        target = parcel_address(item.get("name")) or parcel_address(item.get("address"))
-        if str(item.get("lot_id", "")).startswith("sale:"):
+        sale = str(item.get("lot_id", "")).startswith("sale:")
+        # Public sale rows must use their own explicit source address, never a marketing title.
+        target = parcel_target(item)
+        if sale:
             # Never display a single-parcel position for incomplete source addresses.
             for field in ("lat", "lng", "location_precision", "geocode_source", "parcel_status"):
                 item.pop(field, None)
@@ -288,6 +299,11 @@ def main():
         raw = item.get("provider_pnu") or item.get("pnu")
         item["provider_pnu"] = raw
         pnu = candidate_pnu(raw, address)
+        if sale:
+            official_candidate = offline_pnu(address, legal_codes)
+            if official_candidate:
+                pnu = official_candidate
+                offline_matches += 1
         if not pnu:
             # Reuse a previously verified full-address match before any lookup.
             pnu = next((key for key, feature in cached.items()
@@ -329,6 +345,8 @@ def main():
                 except ProviderError as exc:
                     record_error("vworld", exc)
         feature = feature or attempted_parcels.get(pnu)
+        if feature and not same_lot(feature.get("properties", {}).get("address"), target):
+            feature = None
         if feature:
             features[pnu] = feature
             item["lat"], item["lng"] = representative_point(feature["geometry"])
@@ -346,6 +364,7 @@ def main():
         "primary_provider": "경기부동산포털",
         "verified_parcels": len(features), "verified_items": sum(x.get("parcel_status") == "verified" for x in combined),
         "unresolved_items": unresolved, "requests": attempts, "deferred_items": deferred, "errors": errors,
+        "offline_legal_dong_candidates": offline_matches,
     }
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(json.dumps({"type": "FeatureCollection", "features": list(features.values()), "sync": report,

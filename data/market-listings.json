@@ -290,8 +290,12 @@
       "share": false,
       "multiple_parcels": false,
       "provider_pnu": null,
-      "pnu": null,
-      "parcel_status": "provider_error"
+      "pnu": "4146125321106950013",
+      "parcel_status": "verified",
+      "location_precision": "parcel",
+      "geocode_source": "경기부동산포털 연속지적도",
+      "lat": 37.354257210835996,
+      "lng": 127.24098998663011
     },
     {
       "lot_id": "sale:gwj-233",
@@ -324,8 +328,12 @@
       "share": false,
       "multiple_parcels": false,
       "provider_pnu": null,
-      "pnu": null,
-      "parcel_status": "provider_error"
+      "pnu": "4161011000100820011",
+      "parcel_status": "verified",
+      "location_precision": "parcel",
+      "geocode_source": "경기부동산포털 연속지적도",
+      "lat": 37.382249218660675,
+      "lng": 127.2273808726236
     },
     {
       "lot_id": "sale:gwj-244",

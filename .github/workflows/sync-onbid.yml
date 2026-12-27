@@ -9,6 +9,8 @@ on:
       - 'scripts/sync_driving.py'
       - 'scripts/sync_market.py'
       - 'scripts/location_utils.py'
+      - 'scripts/legal_dong_codes.py'
+      - 'data/legal-dong-gyeonggi.json'
       - 'data/geocode_cache.json'
       - 'tests/**'
       - 'app-data.js'

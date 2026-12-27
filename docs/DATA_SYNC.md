@@ -110,3 +110,14 @@ UI 확인 범위: 주소 검색, 종류·지분·가격·위치 필터, 정렬, 
 - `scripts/sync_market.py`는 땅앤땅의 경기도 공개 목록, 수원코리아의 공개 토지 목록, 촌집땅의 경기도 농지 공개 색인을 읽습니다. 원문 링크와 소재지, 호가, 면적, 지목의 사실 정보만 보관하며 사진, 매도자 연락처, 상세 광고 문구는 저장하지 않습니다. 최초 부분 수집, 실패 시 마지막 정상 데이터, HTTP 401/403 수신 시 자동 접근 중단을 구분합니다. 가격 협의 등 숫자 호가가 없는 물건은 원문 검색을 사용하세요.
 - 출처별 접근 규칙과 요청 간격을 준수하며 GPT 호출 없이 기존 GitHub Actions 09:20 KST 스케줄에서 갱신합니다. 공급처 페이지 구조 또는 정책이 바뀌면 일부 수집이 중단될 수 있습니다. 다른 플랫폼(땅야·디스코·발품탑 등)은 자동 연동 권한이 확인될 때까지 원문 링크로만 제공합니다.
 - 기존 지적도 확인과 OSRM 캐시에 일반 매매를 포함합니다. 필지 확인을 위한 요청에는 기존 요청 예산을 사용하며 매일 여러 후보를 순차 확인합니다. 크롤링 결과는 거래 가능성을 확정하지 않습니다.
+
+### Offline legal-dong candidate resolution
+The official Ministry of Land legal-dong edition dated 2026-06-30
+([public dataset 15063424](https://www.data.go.kr/data/15063424/fileData.do))
+is bundled as an exact-name Gyeonggi lookup. It only generates a candidate PNU
+for a complete source address. No fuzzy aliases, historical-name substitution,
+or locality-centroid estimates. A matching official cadastral polygon is still
+required, and the existing road-network estimate must pass the same time and
+road-offset thresholds. Different sale posts at the same parcel remain distinct.
+Regenerate from the current official CSV with
+`python scripts/legal_dong_codes.py input.csv data/legal-dong-gyeonggi.json`.
