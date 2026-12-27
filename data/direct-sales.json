@@ -60,7 +60,7 @@
       },
       "appraisal": 150000000,
       "road_address": "경기도 화성시 만세구 향남읍 갈천웃말길 51-11",
-      "provider_pnu": null,
+      "provider_pnu": "4159125333100510000",
       "pnu": "4159125333100510000",
       "listing_status": "unavailable",
       "lat": 37.12877081926227,
@@ -135,7 +135,7 @@
         "checked_at": "2026-11-29T20:00:00+09:00"
       },
       "multiple_parcels": true,
-      "provider_pnu": null,
+      "provider_pnu": "4155040029109900000",
       "pnu": "4155040029109900000",
       "parcel_status": "provider_error"
     },

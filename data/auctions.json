@@ -132,7 +132,7 @@
       "주택": 1001
     }
   },
-  "updated": "2026-12-27T03:45:18.326877+00:00",
+  "updated": "2026-12-27T06:03:07.071832+00:00",
   "status": "partial_verified",
   "source": "KAMCO Onbid real-estate list API",
   "items": [
@@ -46475,17 +46475,17 @@
   ],
   "parcels": {
     "status": "partial",
-    "checked_at": "2026-12-27T03:51:08.934365+00:00",
+    "checked_at": "2026-12-27T06:08:02.744294+00:00",
     "key_configured": true,
     "primary_provider": "경기부동산포털",
     "verified_parcels": 88,
     "verified_items": 562,
     "unresolved_items": 869,
-    "requests": 127,
+    "requests": 117,
     "deferred_items": 0,
     "errors": {
-      "VWORLD_HTTP_502": 3,
-      "GYEONGGI_SEARCH_NETWORK_ERROR": 3
+      "GYEONGGI_SEARCH_NETWORK_ERROR": 3,
+      "VWORLD_HTTP_502": 3
     },
     "offline_legal_dong_candidates": 22
   },
