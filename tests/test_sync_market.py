@@ -26,4 +26,12 @@ class MarketTests(unittest.TestCase):
         self.assertEqual(len(rows),1)
         self.assertEqual(rows[0]["min_price"],1200000000)
         self.assertEqual(rows[0]["category"],"대지")
+    def test_exclude_small_or_sold(self):
+        args=("chonzip","1","https://chonzip.co.kr/listing/1","경기 수원시",100000000)
+        for a in [None,0,99.99,100]:
+            self.assertIsNone(m.item(*args,a))
+        self.assertIsNotNone(m.item(*args,100.01))
+        for label in ["거래 완료","계약완료","판매 종료","매매완료"]:
+            self.assertTrue(m.closed_label(label))
+        self.assertFalse(m.closed_label("건물 철거 완료"))
 if __name__=="__main__":unittest.main()

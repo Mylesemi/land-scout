@@ -100,7 +100,7 @@ const point = lot => {
   const lat = Number(lot.lat), lng = Number(lot.lng);
   return Number.isFinite(lat) && Number.isFinite(lng) && lat >= 33 && lat <= 39.5 && lng >= 124 && lng <= 132 ? [lat, lng] : null;
 };
-const {matchesPrice,normalizeSale,workshopLandKind,workshopCandidate,bidTimestamp,bidPhase,groupLots,kstDate,validScheduleRange,filterLotsBySchedule,routeEstimate,nearbyClass,listingSource,showMapPosition} = LandScoutData;
+const {listingArea,availableListing,matchesPrice,normalizeSale,workshopLandKind,workshopCandidate,bidTimestamp,bidPhase,groupLots,kstDate,validScheduleRange,filterLotsBySchedule,routeEstimate,nearbyClass,listingSource,showMapPosition} = LandScoutData;
 const driveRoute=lot=>routeEstimate(lot,driveRoutes);
 const driveSeconds=lot=>driveRoute(lot)?.seconds ?? Infinity;
 const driveMinutes=route=>Math.max(1,Math.ceil(route.seconds/60))+'분';
@@ -189,7 +189,7 @@ function currentPublicSales(now) {
   if (!(Date.parse(publishedSales?.expires_at)>now) || !Array.isArray(publishedSales?.items)) return [];
   return publishedSales.items.flatMap(item=>{
     const parsed=normalizeSale({...item,url:publishedSales.source_url});
-    if (!parsed || !point(item)) return [];
+    if (!parsed || !point(item) || !availableListing({...item,...parsed},now)) return [];
     return [{...item,...parsed,publicSale:true,location_precision:'exact',noticeDate:publishedSales.notice_date}];
   });
 }
@@ -201,7 +201,7 @@ const isSaleMarket = market => market==='sale' || market==='daangn';
 function currentPrivateSales() {
   return [...(publishedSales?.private_items || []),...(marketIndex?.items || [])].flatMap(item=>{
     const parsed=normalizeSale(item,{publicIndex:true});
-    return parsed ? [locateSale({...item,...parsed,curatedSale:true})] : [];
+    return parsed && availableListing({...item,...parsed}) ? [locateSale({...item,...parsed,curatedSale:true})] : [];
   });
 }
 const isMappable = lot => showMapPosition(locationType(lot),$('location').value);
@@ -240,12 +240,13 @@ function chooseRows({ignoreNearby=false}={}) {
   const kind = $('kind').value, precision = $('location').value, sort=$('sort').value;
   const now=Date.now();
   const market=$('market').value, priceRanges=selectedPriceRanges(priceSelection);
-  const auctions=isSaleMarket(market) ? [] : filterLotsBySchedule(lots,scheduleFilters,now,priceRanges);
+  const auctions=isSaleMarket(market) ? [] : filterLotsBySchedule(groupLots(auctionItems.filter(lot=>availableListing(lot,now)),now),scheduleFilters,now,priceRanges);
   const sales=(market==='auction' ? [] : market==='daangn' ? currentPrivateSales().filter(isDaangn) :
     [...personalSales.map(locateSale),...currentPublicSales(now),...currentPrivateSales()]).filter(lot=>matchesPrice(lot,priceRanges));
   const excluded=new Set(workshopMode ? publishedSales?.workshop_exclusions : []);
   const buildingLandOnly=$('buildingLandOnly').checked;
   const rows = [...auctions,...sales].filter(lot =>
+    availableListing(lot,now) &&
     (!workshopMode || !excluded.has(lot.lot_id) && workshopCandidate(lot,{buildingLandOnly,now}) &&
       (WORKSHOP_REGION.test(lot.address) || driveSeconds(lot)<=1800)) &&
     inSearchArea(lot) && (!driveOnly || driveSeconds(lot)<=1800) &&
@@ -458,7 +459,7 @@ function createCard(lot) {
   const card=document.createElement('article');card.className='lot';card.dataset.record=key;
   card.setAttribute('aria-label',(lot.publicSale ? lot.name : shortAddress(lot))+' · '+money(lot.min_price));
   const area=lot.publicSale ? '<b>'+areaText(lot.area)+'</b> · 전용면적' :
-    sale && !lot.area ? '개인 저장 매물' : '<b>'+esc(areaText(lot.land_area ?? lot.area))+'</b> · '+(lot.property_type==='주택' ? '건물 면적' : '토지 면적');
+    sale && !lot.area ? '개인 저장 매물' : '<b>'+esc(areaText(listingArea(lot)))+'</b> · '+(lot.property_type==='주택' ? '건물 면적' : '토지 면적');
   const landKind=workshopLandKind(lot.category);
   const badges=showWorkshop ? (landKind ? '<span class="badge workshop-badge">'+esc(landKind)+(sale ? ' · 원문/입력' : '')+'</span>' : '')+
     (reference && !route ? '<span class="badge drive-badge">'+esc(reference.basis)+' 약 '+reference.minutes+'분</span>' :
@@ -555,7 +556,7 @@ function render({preserveMap=false,keepMapView=false}={}) {
   $('daangnShortcut').setAttribute('aria-pressed',String(daangnActive));
   $('daangnCount').hidden=daangnCount===0;
   $('daangnCount').textContent=daangnCount;
-  const savedCount=[...lots,...personalSales,...publicSales,...privateSales].filter(savedLot).length;
+  const savedCount=[...lots,...personalSales,...publicSales,...privateSales].filter(lot=>availableListing(lot) && savedLot(lot)).length;
   const saleOnly=isSaleMarket($('market').value);
   $('saleTools').hidden=!saleOnly || workshopMode || nearbyMode;
   $('nearbyTools').hidden=!nearbyMode;
@@ -711,7 +712,7 @@ async function load() {
       .filter(lot=>lot && lot.address && Number.isFinite(lot.min_price) && lot.min_price>0 && lot.min_price<=MAX_PRICE)
       .map(lot=>applyVerifiedPoint(lot,verified.value));
     lastScheduleCheck=Date.now();
-    lots=groupLots(auctionItems,lastScheduleCheck);
+    lots=groupLots(auctionItems.filter(lot=>availableListing(lot,lastScheduleCheck)),lastScheduleCheck);
     page=1;
     loadFailed=false;
     parcelLoadFailed=parcels.status==='rejected' || !Array.isArray(parcels.value?.features);
@@ -804,7 +805,7 @@ function openSaleForm(lot,{sourceURL=''}={}) {
   if (sourceURL) form.elements.address.focus();
 }
 function updateSaleLandFields() {
-  $('saleLandFields').hidden=$('saleForm').elements.kind.value!=='토지';
+  $('saleLandFields').hidden=false;
 }
 $('saleForm').elements.kind.addEventListener('change',updateSaleLandFields);
 ['addSale','addWorkshopSale'].forEach(id=>$(id).addEventListener('click',()=>openSaleForm()));
@@ -813,9 +814,9 @@ $('saleForm').addEventListener('submit',event=>{
   const {kind,address,price,url,category,area}=event.currentTarget.elements;
   const lot=normalizeSale({lot_id:editingSale?.lot_id || 'sale:'+crypto.randomUUID(),
     property_type:kind.value,address:address.value,min_price:price.value,url:url.value,category:category.value,area:area.value});
-  const next=lot && (editingSale ? personalSales.map(item=>item.lot_id===lot.lot_id ? lot : item) : [...personalSales,lot]);
+  const next=lot && availableListing(lot) && (editingSale ? personalSales.map(item=>item.lot_id===lot.lot_id ? lot : item) : [...personalSales,lot]);
   if (!next || !storeSales(next)) {
-    $('saleError').textContent=next ? '브라우저 저장 공간을 사용할 수 없어요.' : '경기도 주소, 10억원 이하 가격과 웹 원문 링크를 확인해 주세요.';
+    $('saleError').textContent=next ? '브라우저 저장 공간을 사용할 수 없어요.' : '경기도 주소, 100㎡ 초과 면적, 10억원 이하 가격과 원문 링크를 확인해 주세요.';
     $('saleError').hidden=false;
     return;
   }
@@ -930,7 +931,7 @@ function refreshScheduleTime() {
   const now=Date.now(),previous=lastScheduleCheck;
   lastScheduleCheck=now;
   const changed=auctionItems.some(round=>bidPhase(round,previous)!==bidPhase(round,now));
-  if (changed) lots=groupLots(auctionItems,now);
+  if (changed) {lots=groupLots(auctionItems.filter(lot=>availableListing(lot,now)),now);updateSummary();}
   if (changed || currentPublicSales(previous).length!==currentPublicSales(now).length) render({keepMapView:true});
 }
 setInterval(refreshScheduleTime,60000);

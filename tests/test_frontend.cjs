@@ -258,3 +258,21 @@ test('public market index permits higher asking prices and city-only locations w
   assert.equal(v.lat,undefined);assert.equal(listingSource(v).provider,'수원코리아부동산');
   assert.equal(listingSource({...v,url:'https://chonzip.co.kr/listing/123'}).provider,'촌집땅');
 });
+
+test('global listing eligibility excludes <=100, unknown area, and completed sales',()=>{
+  const {availableListing,listingArea}=require('../app-data.js');
+  const sale={market:'sale',property_type:'토지',area:100.01};
+  assert.equal(availableListing(sale,scheduleNow),true);
+  for(const area of [100,99.99,0,undefined,NaN]) assert.equal(availableListing({...sale,area},scheduleNow),false);
+  assert.equal(availableListing({...sale,area:500,land_area:100},scheduleNow),false);
+  for(const status of ['거래 완료','계약완료','판매 종료','sold','unavailable','OutOfStock']) {
+    assert.equal(availableListing({...sale,status},scheduleNow),false,status);
+  }
+  assert.equal(availableListing({...sale,name:'[거래 완료] 부지'},scheduleNow),false);
+  assert.equal(availableListing({...sale,name:'철거 완료한 대지'},scheduleNow),true);
+  assert.equal(listingArea({property_type:'주택',area:120,land_area:50}),120);
+  assert.equal(availableListing({...round,property_type:'토지',area:150},scheduleNow),true);
+  assert.equal(availableListing({...round,property_type:'토지',area:150},bidTimestamp(round.bid_end)+1),false);
+  assert.equal(availableListing({...round,property_type:'토지',area:150,status:'수의계약가능'},bidTimestamp(round.bid_end)+1),true);
+  assert.equal(availableListing({...round,property_type:'토지',area:150,status:'낙찰'},scheduleNow),false);
+});

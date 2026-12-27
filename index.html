@@ -15,10 +15,10 @@
   gtag('config', 'G-CVFCN7ZP28');
 </script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="./styles.css?v=20261227-nearby-market">
+<link rel="stylesheet" href="./styles.css?v=20261227-active-over100">
 <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script defer src="./app-data.js?v=20261227-nearby-market"></script>
-<script defer src="./app.js?v=20261227-nearby-market"></script>
+<script defer src="./app-data.js?v=20261227-active-over100"></script>
+<script defer src="./app.js?v=20261227-active-over100"></script>
 </head>
 <body data-view="map">
 <svg class="svg-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -66,7 +66,7 @@
     </div>
     <div class="list-scroll" id="listScroll"><section id="nearbyTools" class="sale-tools" hidden aria-label="서천 30분 토지 찾기">
       <div><h2>서천 30분 토지</h2></div>
-      <p>가격·면적 제한 없이 매매와 진행 중인 공매를 찾습니다. 교통 상황과 실제 진입로는 별도 확인하세요. 지번이나 경로가 미확인인 매물은 별도 버튼에서 확인하세요.</p>
+      <p>가격 제한 없이 100㎡ 초과 매매와 진행 중인 공매를 찾습니다. 교통 상황과 실제 진입로는 별도 확인하세요. 지번이나 경로가 미확인인 매물은 별도 버튼에서 확인하세요.</p>
       <nav><button id="nearbyVerified" class="secondary" aria-pressed="true" type="button">30분 이내</button><button id="nearbyPending" class="secondary" aria-pressed="false" type="button">거리 확인 필요</button></nav>
       <p id="marketStatus"></p>
       <details><summary>다른 매물 플랫폼 원문</summary><nav aria-label="외부 일반 매매 플랫폼">
@@ -96,7 +96,7 @@
       <p>당근 후보는 목록에서 확인할 수 있어요. 다른 사이트에서 찾은 매물은 이 브라우저에 직접 저장할 수 있어요.</p>
       <p data-private-sales-status hidden></p>
       <button id="showPublicSales" type="button" class="secondary" hidden>LH 선착순 매각 보기 · 10억원 이하</button>
-    </section><div id="list" aria-live="polite" aria-busy="true"><p class="empty">매물을 불러오고 있어요.</p></div><nav class="pagination" aria-label="매물 목록 페이지"><button id="previous" type="button" class="secondary">이전</button><span id="pageInfo"></span><button id="next" type="button" class="secondary">다음</button></nav><p class="list-footnote">공매는 최저입찰가, 일반 매매는 표시된 매매가 기준<br>거래 가능 여부와 조건은 원문에서 확인하세요.</p></div>
+    </section><div id="list" aria-live="polite" aria-busy="true"><p class="empty">매물을 불러오고 있어요.</p></div><nav class="pagination" aria-label="매물 목록 페이지"><button id="previous" type="button" class="secondary">이전</button><span id="pageInfo"></span><button id="next" type="button" class="secondary">다음</button></nav><p class="list-footnote">공매는 최저입찰가, 일반 매매는 표시된 매매가 기준<br>100㎡ 이하·거래 종료 확인 매물 제외 · 최종 거래 가능 여부는 원문에서 확인하세요.</p></div>
     <div class="list-status"><span class="live-dot" aria-hidden="true"></span><span id="updated">데이터 확인 중</span><button id="statusButton" type="button">수집 현황 <span aria-hidden="true">↗</span></button></div>
   </section>
   <section class="map-panel" aria-labelledby="mapHeading">
@@ -132,7 +132,7 @@
   <form id="scheduleForm" novalidate>
     <div class="dialog-head"><div><span class="dialog-kicker">입찰 시기에 맞춰 찾기</span><h2 id="scheduleTitle">입찰 일정</h2></div><button type="button" class="icon-button" data-close aria-label="입찰 일정 닫기"><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button></div>
     <p class="dialog-copy">공매에만 적용해요. 일정과 예산을 함께 충족하는 회차 중 마감이 가장 가까운 회차를 표시해요.</p>
-    <label class="schedule-field" for="bidPhase">진행 상태<select id="bidPhase"><option value="all">전체</option><option value="upcoming">입찰 예정</option><option value="active">입찰 진행 중</option><option value="private">수의계약 가능</option><option value="ended">입찰 종료</option><option value="unknown">일정 미확인</option></select></label>
+    <label class="schedule-field" for="bidPhase">진행 상태<select id="bidPhase"><option value="all">전체</option><option value="upcoming">입찰 예정</option><option value="active">입찰 진행 중</option><option value="private">수의계약 가능</option></select></label>
     <fieldset id="bidPeriodControls" class="schedule-period">
       <legend class="sr-only">입찰 기간 조건</legend>
       <label class="schedule-field" for="bidDateBasis">기간 기준<select id="bidDateBasis"><option value="end">입찰 마감일</option><option value="start">입찰 시작일</option></select></label>
@@ -153,7 +153,7 @@
     <label class="schedule-field">매매 호가 (원)<input name="price" type="number" min="1" max="1000000000" step="1" inputmode="numeric" required></label>
     <div id="saleLandFields" class="sale-land-fields">
       <label class="schedule-field">지목<select name="category"><option value="">미확인</option><option value="대지">대지</option><option value="전">전</option><option value="답">답</option><option value="과수원">과수원</option></select></label>
-      <label class="schedule-field">토지 면적 (㎡)<input name="area" type="number" min="0.01" step="0.01" inputmode="decimal"></label>
+      <label class="schedule-field">면적 (㎡, 토지 또는 건물)<input name="area" type="number" required min="100.01" step="0.01" inputmode="decimal"></label>
     </div>
     <label class="schedule-field">원문 링크<input name="url" type="url" placeholder="https://…" maxlength="2048" required></label>
     <p class="schedule-help">매물은 이 브라우저에 저장됩니다. 주소가 확인되면 지도에서도 볼 수 있어요.</p>

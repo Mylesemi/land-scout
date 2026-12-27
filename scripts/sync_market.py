@@ -86,9 +86,12 @@ def normalize_addr(s):
     if not s.startswith("경기도 "): s="경기도 "+s
     return s
 
+def closed_label(value):
+    return bool(re.search(r"(?:거래|계약|매매|판매|매각)\s*완료|판매\s*종료|거래\s*종료|매물\s*종료|판매됨|거래불가", clean(value)))
+
 def item(source,id,url,address,p,a,category="",share=False,multi=False):
     address=normalize_addr(address)
-    if not re.fullmatch(r"\d+",str(id)) or not REGION.match(address) or len(address)>120 or not isinstance(p,int) or p<=0 or not a:
+    if not re.fullmatch(r"\d+",str(id)) or not REGION.match(address) or len(address)>120 or not isinstance(p,int) or p<=0 or type(a) not in (int,float) or not math.isfinite(a) or a<=100:
         return None
     if urlsplit(url).netloc != urlsplit(SOURCES[source]).netloc: return None
     category={"대":"대지"}.get(category,category)
@@ -106,7 +109,7 @@ def gwj_cards(doc):
         address=text(a,'.//*['+cls('card-location')+']')
         title=text(a,'.//*['+cls('card-title')+']')
         category=text(a,'.//*['+cls('card-jimok')+']')
-        if not REGION.match(normalize_addr(address)) or not p or not category or category=="기타" or re.search(r'공장|상가|건물',title):continue
+        if not REGION.match(normalize_addr(address)) or not p or not category or category=="기타" or re.search(r'공장|상가|건물',title) or closed_label(title) or closed_label(text(a,'.//*['+cls('price-type')+']')):continue
         if not a.xpath('.//*['+cls('price-type')+'][normalize-space()="매매"]'): continue
         url=a.get("href"); q=parse_qs(urlsplit(url).query); ident=(q.get("wr_id") or [""])[0]
         if not re.fullmatch(r"\d+",ident):continue
@@ -134,6 +137,7 @@ def collect_gwj():
         # Only use more precise explicit source address from public detail.
         if idx<MAX_DETAILS:
             doc=get(url)
+            if closed_label(text(doc,'//*['+cls('bv-subject')+'] | //*['+cls('price-type')+']')):continue
             detail=text(doc,'//*['+cls('bv-map-addr')+']')
             if detail and re.search(r"(?:동|리|가)\s*(?:산\s*)?\d+(?:-\d+)?(?:\s|$|외)",detail):
                 city=re.match(r"경기도\s+\S+시",normalize_addr(address)).group()
@@ -153,7 +157,7 @@ def collect_korea():
     rows=[]
     for card in cards:
         status=text(card,'.//*['+cls('place')+']/small')
-        if not status.startswith("매매") or re.search("거래완료|계약완료|종료",status):continue
+        if not status.startswith("매매") or closed_label(status) or "종료" in status:continue
         address=text(card,'.//*['+cls('place')+']/strong')
         info=text(card,'.//*['+cls('place')+']/span')
         p=price(text(card,'.//*['+cls('price')+']/strong'))
@@ -206,14 +210,13 @@ def main():
     new=[];status={}
     now=datetime.now(timezone.utc).isoformat()
     for name,fn in [("gwj",collect_gwj),("korea",collect_korea),("chonzip",collect_chonzip)]:
-        prior=[x for x in old.get("items",[]) if x.get("lot_id","").startswith("sale:"+name+"-")]
+        prior=[x for x in old.get("items",[]) if x.get("lot_id","").startswith("sale:"+name+"-") and type(x.get("area")) in (int,float) and x["area"]>100 and not closed_label(x.get("name")) and not closed_label(x.get("status"))]
         if old.get("sources",{}).get(name,{}).get("status")=="blocked":
-            new.extend(prior);status[name]={**old["sources"][name],"checked_at":now}
+            new.extend(prior);status[name]={**old["sources"][name],"count":len(prior),"checked_at":now}
             continue
         try:
             parsed=fn()
-            # Empty collections may reflect layout changes; retain nonempty last good data.
-            if not parsed and prior:raise ValueError("empty source needs review")
+            # Valid source layouts can legitimately contain no eligible listings.
             # Retain independently verified location only when full address unchanged.
             previous={r["lot_id"]:r for r in prior}
             for row in parsed:

@@ -62,7 +62,8 @@
       "road_address": "경기도 화성시 만세구 향남읍 갈천웃말길 51-11",
       "provider_pnu": null,
       "pnu": null,
-      "parcel_status": "provider_error"
+      "parcel_status": "provider_error",
+      "listing_status": "unavailable"
     },
     {
       "lot_id": "sale:daangn-4872740",

@@ -21,7 +21,17 @@
   function validScheduleRange(from='',to='') {
     return (!from || Number.isFinite(dateTimestamp(from))) && (!to || Number.isFinite(dateTimestamp(to))) && (!from || !to || from<=to);
   }
-  const isClosed = lot => /취소|중지|완료|낙찰|유찰/.test(lot.status || '');
+  const CLOSED = /취소|중지|완료|낙찰|유찰|종료|마감|판매됨|매각됨|삭제|거래불가|sold(?:out)?|outofstock|closed|completed|expired|withdrawn|unavailable|inactive/i;
+  const closedSale = lot => [lot.status,lot.listing_status,lot.availability].some(value=>CLOSED.test(String(value || '').replace(/\s+/g,''))) || /(?:^|[\[\(])\s*(?:거래|계약|매매|판매|매각)\s*완료(?:\s|[\]\)]|$)/.test(lot.name || '');
+  const isClosed = lot => CLOSED.test(lot.status || '');
+  function listingArea(lot) {
+    const value=lot.property_type==='토지' ? lot.land_area ?? lot.area : lot.building_area ?? lot.area;
+    return typeof value==='number' && Number.isFinite(value) ? value : NaN;
+  }
+  function availableListing(lot,now=Date.now()) {
+    if (!(listingArea(lot)>100)) return false;
+    return lot.market==='sale' ? !closedSale(lot) : ['active','upcoming','private'].includes(bidPhase(lot,now));
+  }
   function bidPhase(lot,now=Date.now()) {
     if (isClosed(lot)) return 'ended';
     if (/수의/.test(lot.status || '')) return 'private';
@@ -69,10 +79,11 @@
       const sale={lot_id:input.lot_id,address,property_type:input.property_type,min_price:price,url:url.href,market:'sale'};
       if (input.property_type==='토지') {
         const category=workshopLandKind(input.category);
-        const area=Number(input.area);
         if (category) sale.category=category;
-        if (Number.isFinite(area) && area>0) sale.area=area;
       }
+      const area=Number(input.area);
+      if (Number.isFinite(area) && area>0) sale.area=area;
+      for (const field of ['status','listing_status','availability']) if (typeof input[field]==='string') sale[field]=input[field];
       return sale;
     } catch (_) {
       return null;
@@ -170,7 +181,7 @@
   function showMapPosition(type,locationFilter) {
     return type==='parcel' || type==='exact' || type==='area' && locationFilter==='area';
   }
-  const api={matchesPrice,normalizeSale,workshopLandKind,workshopCandidate,bidTimestamp,groupLots,kstDate,validScheduleRange,bidPhase,matchesSchedule,filterLotsBySchedule,routeEstimate,nearbyClass,onbidDestination,listingSource,showMapPosition};
+  const api={listingArea,availableListing,matchesPrice,normalizeSale,workshopLandKind,workshopCandidate,bidTimestamp,groupLots,kstDate,validScheduleRange,bidPhase,matchesSchedule,filterLotsBySchedule,routeEstimate,nearbyClass,onbidDestination,listingSource,showMapPosition};
   if (typeof module!=='undefined' && module.exports) module.exports=api;
   else root.LandScoutData=api;
 })(typeof window==='undefined'?globalThis:window);
