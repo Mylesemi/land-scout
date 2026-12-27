@@ -59,7 +59,10 @@
         "checked_at": "2026-11-29T20:00:00+09:00"
       },
       "appraisal": 150000000,
-      "road_address": "경기도 화성시 만세구 향남읍 갈천웃말길 51-11"
+      "road_address": "경기도 화성시 만세구 향남읍 갈천웃말길 51-11",
+      "provider_pnu": null,
+      "pnu": null,
+      "parcel_status": "provider_error"
     },
     {
       "lot_id": "sale:daangn-4872740",
@@ -80,7 +83,9 @@
         "minutes": 38,
         "basis": "마을 입구",
         "checked_at": "2026-11-29T20:00:00+09:00"
-      }
+      },
+      "pnu": null,
+      "parcel_status": "address_unresolved"
     },
     {
       "lot_id": "sale:daangn-3614460",
@@ -100,7 +105,9 @@
         "minutes": 49,
         "basis": "인근 정류장",
         "checked_at": "2026-11-29T20:00:00+09:00"
-      }
+      },
+      "pnu": null,
+      "parcel_status": "address_unresolved"
     },
     {
       "lot_id": "sale:daangn-3610018",
@@ -122,7 +129,10 @@
         "basis": "인근 도로",
         "checked_at": "2026-11-29T20:00:00+09:00"
       },
-      "multiple_parcels": true
+      "multiple_parcels": true,
+      "provider_pnu": null,
+      "pnu": null,
+      "parcel_status": "provider_error"
     },
     {
       "lot_id": "sale:daangn-4513585",
@@ -138,7 +148,9 @@
       "workshop_notes": {
         "building": "계획관리지역·성장관리계획구역으로 안내",
         "road": "포장도로에 접한다고 안내"
-      }
+      },
+      "pnu": null,
+      "parcel_status": "address_unresolved"
     },
     {
       "lot_id": "sale:daangn-3158498",
@@ -154,7 +166,9 @@
       "workshop_notes": {
         "building": "도시지역으로 안내",
         "road": "도로 접합과 차량 진입 가능으로 안내"
-      }
+      },
+      "pnu": null,
+      "parcel_status": "address_unresolved"
     },
     {
       "lot_id": "sale:daangn-5163299",
@@ -169,7 +183,9 @@
       "listing_checked_at": "2026-12-21",
       "workshop_notes": {
         "building": "자연녹지지역으로 안내"
-      }
+      },
+      "pnu": null,
+      "parcel_status": "address_unresolved"
     },
     {
       "lot_id": "sale:daangn-4814476",
@@ -185,7 +201,9 @@
       "workshop_notes": {
         "building": "게시글에 개발행위 제한과 건축 불가로 표기",
         "road": "도로 접합은 게시글 기준"
-      }
+      },
+      "pnu": null,
+      "parcel_status": "address_unresolved"
     },
     {
       "lot_id": "sale:daangn-4789768",
@@ -200,7 +218,9 @@
       "listing_checked_at": "2026-12-21",
       "workshop_notes": {
         "building": "농림지역으로 표기. 기존 농막·비닐하우스의 신고와 이용 조건 확인 필요"
-      }
+      },
+      "pnu": null,
+      "parcel_status": "address_unresolved"
     },
     {
       "lot_id": "sale:daangn-5361173",
@@ -216,7 +236,9 @@
       "workshop_notes": {
         "water": "게시글에 수도·정화조 설치로 표기",
         "power": "게시글에 전기 설치로 표기"
-      }
+      },
+      "pnu": null,
+      "parcel_status": "address_unresolved"
     },
     {
       "lot_id": "sale:daangn-4538194",
@@ -231,7 +253,9 @@
       "listing_checked_at": "2026-12-21",
       "workshop_notes": {
         "road": "게시글에 도로 접합으로 표기. 법정 접도와 건축 허가 별도 확인 필요"
-      }
+      },
+      "pnu": null,
+      "parcel_status": "address_unresolved"
     }
   ],
   "workshop_exclusions": [

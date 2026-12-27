@@ -1,22 +1,23 @@
 {
-  "updated": "2026-12-27T00:54:09.512571+00:00",
+  "updated": "2026-12-27T00:58:43.772117+00:00",
   "sources": {
     "gwj": {
-      "status": "partial",
-      "count": 8,
-      "checked_at": "2026-12-27T00:54:09.512571+00:00",
+      "status": "ok",
+      "count": 13,
+      "checked_at": "2026-12-27T00:58:43.772117+00:00",
       "url": "https://gwj.co.kr/bbs/board.php?bo_table=land&s_sido=%EA%B2%BD%EA%B8%B0%EB%8F%84"
     },
     "korea": {
-      "status": "ok",
+      "status": "blocked",
       "count": 17,
-      "checked_at": "2026-12-27T00:54:09.512571+00:00",
+      "checked_at": "2026-12-27T00:58:43.772117+00:00",
+      "last_success": "2026-12-27T00:54:09.512571+00:00",
       "url": "https://koreadongsan.com/land/"
     },
     "chonzip": {
       "status": "ok",
       "count": 12,
-      "checked_at": "2026-12-27T00:54:09.512571+00:00",
+      "checked_at": "2026-12-27T00:58:43.772117+00:00",
       "url": "https://chonzip.co.kr/region/%EA%B2%BD%EA%B8%B0/%EB%86%8D%EC%A7%80"
     }
   },
@@ -33,7 +34,10 @@
       "url": "https://chonzip.co.kr/listing/1791971111622",
       "listing_checked_at": "2026-12-27",
       "share": false,
-      "multiple_parcels": false
+      "multiple_parcels": false,
+      "provider_pnu": null,
+      "pnu": null,
+      "parcel_status": "provider_error"
     },
     {
       "lot_id": "sale:chonzip-1796018312889",
@@ -47,7 +51,10 @@
       "url": "https://chonzip.co.kr/listing/1796018312889",
       "listing_checked_at": "2026-12-27",
       "share": false,
-      "multiple_parcels": false
+      "multiple_parcels": false,
+      "provider_pnu": null,
+      "pnu": null,
+      "parcel_status": "provider_error"
     },
     {
       "lot_id": "sale:chonzip-1796182874532",
@@ -61,7 +68,10 @@
       "url": "https://chonzip.co.kr/listing/1796182874532",
       "listing_checked_at": "2026-12-27",
       "share": true,
-      "multiple_parcels": true
+      "multiple_parcels": true,
+      "provider_pnu": null,
+      "pnu": null,
+      "parcel_status": "provider_error"
     },
     {
       "lot_id": "sale:chonzip-1796633253398",
@@ -75,7 +85,10 @@
       "url": "https://chonzip.co.kr/listing/1796633253398",
       "listing_checked_at": "2026-12-27",
       "share": false,
-      "multiple_parcels": true
+      "multiple_parcels": true,
+      "provider_pnu": null,
+      "pnu": null,
+      "parcel_status": "provider_error"
     },
     {
       "lot_id": "sale:chonzip-1796634908737",
@@ -89,7 +102,10 @@
       "url": "https://chonzip.co.kr/listing/1796634908737",
       "listing_checked_at": "2026-12-27",
       "share": false,
-      "multiple_parcels": true
+      "multiple_parcels": true,
+      "provider_pnu": null,
+      "pnu": null,
+      "parcel_status": "provider_error"
     },
     {
       "lot_id": "sale:chonzip-1797076469547",
@@ -103,7 +119,10 @@
       "url": "https://chonzip.co.kr/listing/1797076469547",
       "listing_checked_at": "2026-12-27",
       "share": false,
-      "multiple_parcels": true
+      "multiple_parcels": true,
+      "provider_pnu": null,
+      "pnu": null,
+      "parcel_status": "provider_error"
     },
     {
       "lot_id": "sale:chonzip-1797288333808",
@@ -117,7 +136,10 @@
       "url": "https://chonzip.co.kr/listing/1797288333808",
       "listing_checked_at": "2026-12-27",
       "share": false,
-      "multiple_parcels": true
+      "multiple_parcels": true,
+      "provider_pnu": null,
+      "pnu": null,
+      "parcel_status": "provider_error"
     },
     {
       "lot_id": "sale:chonzip-1797382228176",
@@ -131,7 +153,10 @@
       "url": "https://chonzip.co.kr/listing/1797382228176",
       "listing_checked_at": "2026-12-27",
       "share": false,
-      "multiple_parcels": true
+      "multiple_parcels": true,
+      "provider_pnu": null,
+      "pnu": null,
+      "parcel_status": "provider_error"
     },
     {
       "lot_id": "sale:chonzip-1797382332108",
@@ -145,7 +170,10 @@
       "url": "https://chonzip.co.kr/listing/1797382332108",
       "listing_checked_at": "2026-12-27",
       "share": false,
-      "multiple_parcels": true
+      "multiple_parcels": true,
+      "provider_pnu": null,
+      "pnu": null,
+      "parcel_status": "provider_error"
     },
     {
       "lot_id": "sale:chonzip-1797382418842",
@@ -159,7 +187,10 @@
       "url": "https://chonzip.co.kr/listing/1797382418842",
       "listing_checked_at": "2026-12-27",
       "share": false,
-      "multiple_parcels": true
+      "multiple_parcels": true,
+      "provider_pnu": null,
+      "pnu": null,
+      "parcel_status": "provider_error"
     },
     {
       "lot_id": "sale:chonzip-1797583416786",
@@ -173,7 +204,10 @@
       "url": "https://chonzip.co.kr/listing/1797583416786",
       "listing_checked_at": "2026-12-27",
       "share": false,
-      "multiple_parcels": false
+      "multiple_parcels": true,
+      "provider_pnu": null,
+      "pnu": null,
+      "parcel_status": "provider_error"
     },
     {
       "lot_id": "sale:chonzip-1798266467474",
@@ -187,77 +221,145 @@
       "url": "https://chonzip.co.kr/listing/1798266467474",
       "listing_checked_at": "2026-12-27",
       "share": false,
-      "multiple_parcels": true
+      "multiple_parcels": true,
+      "provider_pnu": null,
+      "pnu": null,
+      "parcel_status": "provider_error"
+    },
+    {
+      "lot_id": "sale:gwj-135",
+      "name": "경기도 용인시 처인구 양지읍 남곡리 136-1 · 전",
+      "property_type": "토지",
+      "address": "경기도 용인시 처인구 양지읍 남곡리 136-1",
+      "category": "전",
+      "area": 1121.0,
+      "min_price": 1750000000,
+      "listing_source": "땅앤땅",
+      "url": "https://gwj.co.kr/bbs/board.php?bo_table=land&wr_id=135&page=2",
+      "listing_checked_at": "2026-12-27",
+      "share": false,
+      "multiple_parcels": false,
+      "provider_pnu": null,
+      "pnu": null,
+      "parcel_status": "provider_error"
+    },
+    {
+      "lot_id": "sale:gwj-19",
+      "name": "경기도 평택시 현덕면 대안리 11-9 · 임야",
+      "property_type": "토지",
+      "address": "경기도 평택시 현덕면 대안리 11-9",
+      "category": "임야",
+      "area": 592.0,
+      "min_price": 176000000,
+      "listing_source": "땅앤땅",
+      "url": "https://gwj.co.kr/bbs/board.php?bo_table=land&wr_id=19&page=2",
+      "listing_checked_at": "2026-12-27",
+      "share": false,
+      "multiple_parcels": false,
+      "provider_pnu": null,
+      "pnu": null,
+      "parcel_status": "provider_error"
     },
     {
       "lot_id": "sale:gwj-206",
-      "name": "경기도 이천시 안평리5-1 · 임야",
+      "name": "경기도 이천시 안평리5-1 일대 · 임야",
       "property_type": "토지",
-      "address": "경기도 이천시 안평리5-1",
+      "address": "경기도 이천시 안평리5-1 일대",
       "category": "임야",
-      "area": 9114,
+      "area": 9114.0,
       "min_price": 4300000000,
       "listing_source": "땅앤땅",
       "url": "https://gwj.co.kr/bbs/board.php?bo_table=land&wr_id=206",
       "listing_checked_at": "2026-12-27",
       "share": false,
-      "multiple_parcels": false
+      "multiple_parcels": false,
+      "pnu": null,
+      "parcel_status": "address_unresolved"
     },
     {
       "lot_id": "sale:gwj-216",
-      "name": "경기도 용인시 왕산리 · 전",
+      "name": "경기도 용인시 처인구 모현읍 왕산리 695-13 · 전",
       "property_type": "토지",
-      "address": "경기도 용인시 왕산리",
+      "address": "경기도 용인시 처인구 모현읍 왕산리 695-13",
       "category": "전",
-      "area": 790,
+      "area": 790.0,
       "min_price": 550000000,
       "listing_source": "땅앤땅",
       "url": "https://gwj.co.kr/bbs/board.php?bo_table=land&wr_id=216",
       "listing_checked_at": "2026-12-27",
       "share": false,
-      "multiple_parcels": false
+      "multiple_parcels": false,
+      "provider_pnu": null,
+      "pnu": null,
+      "parcel_status": "provider_error"
     },
     {
       "lot_id": "sale:gwj-233",
-      "name": "경기도 평택시 용이동 · 전",
+      "name": "경기도 평택시 용이동 154-9 · 전",
       "property_type": "토지",
-      "address": "경기도 평택시 용이동",
+      "address": "경기도 평택시 용이동 154-9",
       "category": "전",
-      "area": 1157,
+      "area": 1157.0,
       "min_price": 700000000,
       "listing_source": "땅앤땅",
       "url": "https://gwj.co.kr/bbs/board.php?bo_table=land&wr_id=233",
       "listing_checked_at": "2026-12-27",
       "share": false,
-      "multiple_parcels": false
+      "multiple_parcels": false,
+      "provider_pnu": null,
+      "pnu": null,
+      "parcel_status": "provider_error"
     },
     {
       "lot_id": "sale:gwj-234",
-      "name": "경기도 광주시 · 전",
+      "name": "경기도 광주시 태전동 82-11 · 전",
       "property_type": "토지",
-      "address": "경기도 광주시",
+      "address": "경기도 광주시 태전동 82-11",
       "category": "전",
-      "area": 124,
+      "area": 124.0,
       "min_price": 1500000000,
       "listing_source": "땅앤땅",
       "url": "https://gwj.co.kr/bbs/board.php?bo_table=land&wr_id=234",
       "listing_checked_at": "2026-12-27",
       "share": false,
-      "multiple_parcels": false
+      "multiple_parcels": false,
+      "provider_pnu": null,
+      "pnu": null,
+      "parcel_status": "provider_error"
     },
     {
       "lot_id": "sale:gwj-244",
-      "name": "경기도 광주시 검천리676 · 전",
+      "name": "경기도 광주시 남종면 검천리 676 · 전",
       "property_type": "토지",
-      "address": "경기도 광주시 검천리676",
+      "address": "경기도 광주시 남종면 검천리 676",
       "category": "전",
-      "area": 268,
+      "area": 268.0,
       "min_price": 50000000,
       "listing_source": "땅앤땅",
       "url": "https://gwj.co.kr/bbs/board.php?bo_table=land&wr_id=244",
       "listing_checked_at": "2026-12-27",
       "share": false,
-      "multiple_parcels": false
+      "multiple_parcels": false,
+      "provider_pnu": null,
+      "pnu": null,
+      "parcel_status": "provider_error"
+    },
+    {
+      "lot_id": "sale:gwj-25",
+      "name": "경기도 용인시 처인구 모현읍 동림리 110-34 · 전",
+      "property_type": "토지",
+      "address": "경기도 용인시 처인구 모현읍 동림리 110-34",
+      "category": "전",
+      "area": 1570.0,
+      "min_price": 1150000000,
+      "listing_source": "땅앤땅",
+      "url": "https://gwj.co.kr/bbs/board.php?bo_table=land&wr_id=25&page=2",
+      "listing_checked_at": "2026-12-27",
+      "share": false,
+      "multiple_parcels": false,
+      "provider_pnu": null,
+      "pnu": null,
+      "parcel_status": "provider_error"
     },
     {
       "lot_id": "sale:gwj-251",
@@ -265,13 +367,16 @@
       "property_type": "토지",
       "address": "경기도 용인시 처인구 모현면 왕산리 695-13",
       "category": "전",
-      "area": 113,
+      "area": 113.0,
       "min_price": 80000000,
       "listing_source": "땅앤땅",
       "url": "https://gwj.co.kr/bbs/board.php?bo_table=land&wr_id=251",
       "listing_checked_at": "2026-12-27",
       "share": false,
-      "multiple_parcels": false
+      "multiple_parcels": false,
+      "provider_pnu": null,
+      "pnu": null,
+      "parcel_status": "provider_error"
     },
     {
       "lot_id": "sale:gwj-290",
@@ -279,27 +384,65 @@
       "property_type": "토지",
       "address": "경기도 화성시",
       "category": "대지",
-      "area": 1118,
+      "area": 1118.0,
       "min_price": 290000000,
       "listing_source": "땅앤땅",
       "url": "https://gwj.co.kr/bbs/board.php?bo_table=land&wr_id=290",
       "listing_checked_at": "2026-12-27",
       "share": false,
-      "multiple_parcels": false
+      "multiple_parcels": false,
+      "pnu": null,
+      "parcel_status": "address_unresolved"
     },
     {
       "lot_id": "sale:gwj-291",
-      "name": "경기도 화성시 · 임야",
+      "name": "경기도 화성시 장안면 노진리 산39외2 · 임야",
       "property_type": "토지",
-      "address": "경기도 화성시",
+      "address": "경기도 화성시 장안면 노진리 산39외2",
       "category": "임야",
-      "area": 19605,
+      "area": 19605.0,
       "min_price": 4500000000,
       "listing_source": "땅앤땅",
       "url": "https://gwj.co.kr/bbs/board.php?bo_table=land&wr_id=291",
       "listing_checked_at": "2026-12-27",
       "share": false,
-      "multiple_parcels": false
+      "multiple_parcels": false,
+      "provider_pnu": null,
+      "pnu": null,
+      "parcel_status": "provider_error"
+    },
+    {
+      "lot_id": "sale:gwj-33",
+      "name": "경기도 광주시 퇴촌면 도수리 산51-1 · 임야",
+      "property_type": "토지",
+      "address": "경기도 광주시 퇴촌면 도수리 산51-1",
+      "category": "임야",
+      "area": 6612.0,
+      "min_price": 55000000,
+      "listing_source": "땅앤땅",
+      "url": "https://gwj.co.kr/bbs/board.php?bo_table=land&wr_id=33&page=2",
+      "listing_checked_at": "2026-12-27",
+      "share": false,
+      "multiple_parcels": false,
+      "provider_pnu": null,
+      "pnu": null,
+      "parcel_status": "provider_error"
+    },
+    {
+      "lot_id": "sale:gwj-49",
+      "name": "경기도 용인시 학일리 · 대지",
+      "property_type": "토지",
+      "address": "경기도 용인시 학일리",
+      "category": "대지",
+      "area": 1987.0,
+      "min_price": 1503000000,
+      "listing_source": "땅앤땅",
+      "url": "https://gwj.co.kr/bbs/board.php?bo_table=land&wr_id=49&page=2",
+      "listing_checked_at": "2026-12-27",
+      "share": false,
+      "multiple_parcels": false,
+      "pnu": null,
+      "parcel_status": "address_unresolved"
     },
     {
       "lot_id": "sale:korea-1",
@@ -313,7 +456,9 @@
       "url": "https://koreadongsan.com/land/listing.php?id=1",
       "listing_checked_at": "2026-12-27",
       "share": false,
-      "multiple_parcels": false
+      "multiple_parcels": false,
+      "pnu": null,
+      "parcel_status": "address_unresolved"
     },
     {
       "lot_id": "sale:korea-11",
@@ -327,7 +472,9 @@
       "url": "https://koreadongsan.com/land/listing.php?id=11",
       "listing_checked_at": "2026-12-27",
       "share": false,
-      "multiple_parcels": false
+      "multiple_parcels": false,
+      "pnu": null,
+      "parcel_status": "address_unresolved"
     },
     {
       "lot_id": "sale:korea-12",
@@ -341,7 +488,9 @@
       "url": "https://koreadongsan.com/land/listing.php?id=12",
       "listing_checked_at": "2026-12-27",
       "share": false,
-      "multiple_parcels": false
+      "multiple_parcels": false,
+      "pnu": null,
+      "parcel_status": "address_unresolved"
     },
     {
       "lot_id": "sale:korea-13",
@@ -355,7 +504,9 @@
       "url": "https://koreadongsan.com/land/listing.php?id=13",
       "listing_checked_at": "2026-12-27",
       "share": false,
-      "multiple_parcels": false
+      "multiple_parcels": false,
+      "pnu": null,
+      "parcel_status": "address_unresolved"
     },
     {
       "lot_id": "sale:korea-14",
@@ -369,7 +520,9 @@
       "url": "https://koreadongsan.com/land/listing.php?id=14",
       "listing_checked_at": "2026-12-27",
       "share": false,
-      "multiple_parcels": false
+      "multiple_parcels": false,
+      "pnu": null,
+      "parcel_status": "address_unresolved"
     },
     {
       "lot_id": "sale:korea-15",
@@ -383,7 +536,9 @@
       "url": "https://koreadongsan.com/land/listing.php?id=15",
       "listing_checked_at": "2026-12-27",
       "share": false,
-      "multiple_parcels": false
+      "multiple_parcels": false,
+      "pnu": null,
+      "parcel_status": "address_unresolved"
     },
     {
       "lot_id": "sale:korea-16",
@@ -397,7 +552,9 @@
       "url": "https://koreadongsan.com/land/listing.php?id=16",
       "listing_checked_at": "2026-12-27",
       "share": false,
-      "multiple_parcels": false
+      "multiple_parcels": false,
+      "pnu": null,
+      "parcel_status": "address_unresolved"
     },
     {
       "lot_id": "sale:korea-17",
@@ -411,7 +568,9 @@
       "url": "https://koreadongsan.com/land/listing.php?id=17",
       "listing_checked_at": "2026-12-27",
       "share": false,
-      "multiple_parcels": false
+      "multiple_parcels": false,
+      "pnu": null,
+      "parcel_status": "address_unresolved"
     },
     {
       "lot_id": "sale:korea-18",
@@ -425,7 +584,9 @@
       "url": "https://koreadongsan.com/land/listing.php?id=18",
       "listing_checked_at": "2026-12-27",
       "share": false,
-      "multiple_parcels": false
+      "multiple_parcels": false,
+      "pnu": null,
+      "parcel_status": "address_unresolved"
     },
     {
       "lot_id": "sale:korea-19",
@@ -439,7 +600,9 @@
       "url": "https://koreadongsan.com/land/listing.php?id=19",
       "listing_checked_at": "2026-12-27",
       "share": false,
-      "multiple_parcels": false
+      "multiple_parcels": false,
+      "pnu": null,
+      "parcel_status": "address_unresolved"
     },
     {
       "lot_id": "sale:korea-21",
@@ -453,7 +616,9 @@
       "url": "https://koreadongsan.com/land/listing.php?id=21",
       "listing_checked_at": "2026-12-27",
       "share": false,
-      "multiple_parcels": false
+      "multiple_parcels": false,
+      "pnu": null,
+      "parcel_status": "address_unresolved"
     },
     {
       "lot_id": "sale:korea-22",
@@ -467,7 +632,9 @@
       "url": "https://koreadongsan.com/land/listing.php?id=22",
       "listing_checked_at": "2026-12-27",
       "share": false,
-      "multiple_parcels": true
+      "multiple_parcels": true,
+      "pnu": null,
+      "parcel_status": "address_unresolved"
     },
     {
       "lot_id": "sale:korea-23",
@@ -481,7 +648,9 @@
       "url": "https://koreadongsan.com/land/listing.php?id=23",
       "listing_checked_at": "2026-12-27",
       "share": true,
-      "multiple_parcels": false
+      "multiple_parcels": false,
+      "pnu": null,
+      "parcel_status": "address_unresolved"
     },
     {
       "lot_id": "sale:korea-3",
@@ -495,7 +664,9 @@
       "url": "https://koreadongsan.com/land/listing.php?id=3",
       "listing_checked_at": "2026-12-27",
       "share": false,
-      "multiple_parcels": false
+      "multiple_parcels": false,
+      "pnu": null,
+      "parcel_status": "address_unresolved"
     },
     {
       "lot_id": "sale:korea-5",
@@ -509,7 +680,9 @@
       "url": "https://koreadongsan.com/land/listing.php?id=5",
       "listing_checked_at": "2026-12-27",
       "share": false,
-      "multiple_parcels": false
+      "multiple_parcels": false,
+      "pnu": null,
+      "parcel_status": "address_unresolved"
     },
     {
       "lot_id": "sale:korea-7",
@@ -523,7 +696,9 @@
       "url": "https://koreadongsan.com/land/listing.php?id=7",
       "listing_checked_at": "2026-12-27",
       "share": false,
-      "multiple_parcels": false
+      "multiple_parcels": false,
+      "pnu": null,
+      "parcel_status": "address_unresolved"
     },
     {
       "lot_id": "sale:korea-9",
@@ -537,7 +712,9 @@
       "url": "https://koreadongsan.com/land/listing.php?id=9",
       "listing_checked_at": "2026-12-27",
       "share": false,
-      "multiple_parcels": false
+      "multiple_parcels": false,
+      "pnu": null,
+      "parcel_status": "address_unresolved"
     }
   ]
 }
