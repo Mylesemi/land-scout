@@ -117,6 +117,9 @@ def update_cache(points, previous, now, fetch=read_table):
 
 def main():
     items = json.loads(AUCTIONS.read_text(encoding="utf-8"))["items"]
+    for path, key in [(AUCTIONS.parent / "market-listings.json", "items"), (AUCTIONS.parent / "direct-sales.json", "private_items")]:
+        if path.exists():
+            items.extend(json.loads(path.read_text(encoding="utf-8")).get(key, []))
     features = json.loads(PARCELS.read_text(encoding="utf-8"))["features"]
     points = candidates(items, features)
     previous = json.loads(DEST.read_text(encoding="utf-8")) if DEST.exists() else {}

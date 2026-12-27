@@ -238,3 +238,23 @@ test('optional land details survive saving and older personal sales still load',
   assert.ok(workshopCandidate(updated));
   assert.ok(!workshopCandidate(normalizeSale({...input,area:'-8',category:'임야'})));
 });
+
+test('nearby mode never calls a missing or approximate route confirmed',()=>{
+  const {nearbyClass}=require('../app-data.js');
+  const a={property_type:'토지',address:'경기도 용인시 기흥구 서천동 1',pnu:'p',lat:37.2,lng:127.1,location_precision:'parcel'};
+  const routes={p:{seconds:1800,point:[37.2,127.1],checked_at:new Date(now).toISOString()}};
+  assert.equal(nearbyClass(a,routes,now),'verified');
+  assert.equal(nearbyClass({...a,location_precision:'area'},routes,now),'pending');
+  assert.equal(nearbyClass({...a,multiple_parcels:true},routes,now),'pending');
+  assert.equal(nearbyClass(a,{p:{...routes.p,seconds:1801}},now),'outside');
+  assert.equal(nearbyClass(a,{},now),'pending');
+  assert.equal(nearbyClass({...a,address:'경기도 포천시 군내면'}, {},now),'outside');
+});
+test('public market index permits higher asking prices and city-only locations without inventing coordinates',()=>{
+  const {normalizeSale,listingSource}=require('../app-data.js');
+  const x={lot_id:'sale:korea-8',address:'경기도 수원시',property_type:'토지',min_price:1800000000,area:230,url:'https://koreadongsan.com/land/listing.php?id=8'};
+  assert.equal(normalizeSale(x),null);
+  const v=normalizeSale(x,{publicIndex:true});assert.equal(v.min_price,1800000000);
+  assert.equal(v.lat,undefined);assert.equal(listingSource(v).provider,'수원코리아부동산');
+  assert.equal(listingSource({...v,url:'https://chonzip.co.kr/listing/123'}).provider,'촌집땅');
+});

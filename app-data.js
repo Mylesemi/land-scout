@@ -55,13 +55,13 @@
         || !Number.isFinite(area) || area<165 || area>=1000) return false;
     return lot.market==='sale' || ['upcoming','active','private'].includes(bidPhase(lot,now));
   }
-  function normalizeSale(input) {
+  function normalizeSale(input,{publicIndex=false}={}) {
     if (!input || !/^sale:[\w-]+$/.test(input.lot_id || '')) return null;
     if (!['토지','주택'].includes(input.property_type) || typeof input.address!=='string') return null;
     const address=input.address.trim().replace(/\s+/g,' ').replace(/^경기 /,'경기도 ');
     const price=Number(input.min_price);
-    if (!/^경기도 \S+(?:시|군) \S/.test(address) || address.length>140 ||
-        !Number.isSafeInteger(price) || price<=0 || price>1000000000 ||
+    if (!(publicIndex ? /^경기도 \S+(?:시|군)(?: |$)/ : /^경기도 \S+(?:시|군) \S/).test(address) || address.length>140 ||
+        !Number.isSafeInteger(price) || price<=0 || (!publicIndex && price>1000000000) ||
         typeof input.url!=='string' || input.url.length>2048) return null;
     try {
       const url=new URL(input.url);
@@ -126,6 +126,12 @@
     const age=now-Date.parse(entry.checked_at);
     return Number.isFinite(age) && age>=0 && age<=30*DAY ? entry : null;
   }
+  // A rough locality or stale route is never promoted to verified 30-minute travel.
+  function nearbyClass(lot,routes,now=Date.now()) {
+    const route=routeEstimate(lot,routes,now);
+    if (route) return route.seconds<=1800 ? 'verified' : 'outside';
+    return /^경기도 (?:수원|용인|화성|오산|평택|안성|의왕|이천|광주|군포|성남|안양|과천)시(?:\s|$)/.test(lot.address || '') ? 'pending' : 'outside';
+  }
   function onbidDestination(lot) {
     const origin='https://www.onbid.co.kr';
     const detail='/op/cltrpbancinf/cltrdtl/CltrDtlController/mvmnCltrDtl.do';
@@ -154,14 +160,17 @@
       const provider=lot.publicSale ? 'LH' :
         url.hostname==='realty.daangn.com' && /^\/articles\/[1-9]\d*\/?$/.test(url.pathname) ? '당근' :
         url.hostname==='land.naver.com' || url.hostname.endsWith('.land.naver.com') ? '네이버 부동산' :
-        url.hostname==='fbo.or.kr' || url.hostname==='www.fbo.or.kr' ? '농지거래e음' : '';
+        url.hostname==='fbo.or.kr' || url.hostname==='www.fbo.or.kr' ? '농지거래e음' :
+        ['gwj.co.kr','www.gwj.co.kr'].includes(url.hostname) ? '땅앤땅' :
+        url.hostname==='koreadongsan.com' ? '수원코리아부동산' :
+        url.hostname==='chonzip.co.kr' ? '촌집땅' : '';
       return {url:url.href,provider,label:lot.publicSale ? 'LH 매각 공고' : provider ? provider+' 원문' : '등록한 매물 원문'};
     } catch (_) { return null; }
   }
   function showMapPosition(type,locationFilter) {
     return type==='parcel' || type==='exact' || type==='area' && locationFilter==='area';
   }
-  const api={matchesPrice,normalizeSale,workshopLandKind,workshopCandidate,bidTimestamp,groupLots,kstDate,validScheduleRange,bidPhase,matchesSchedule,filterLotsBySchedule,routeEstimate,onbidDestination,listingSource,showMapPosition};
+  const api={matchesPrice,normalizeSale,workshopLandKind,workshopCandidate,bidTimestamp,groupLots,kstDate,validScheduleRange,bidPhase,matchesSchedule,filterLotsBySchedule,routeEstimate,nearbyClass,onbidDestination,listingSource,showMapPosition};
   if (typeof module!=='undefined' && module.exports) module.exports=api;
   else root.LandScoutData=api;
 })(typeof window==='undefined'?globalThis:window);

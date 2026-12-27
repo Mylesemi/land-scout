@@ -247,16 +247,24 @@ def fetch_gyeonggi_parcel(pnu, address):
 def main():
     data = json.loads(INPUT.read_text(encoding="utf-8"))
     previous = json.loads(OUTPUT.read_text(encoding="utf-8")) if OUTPUT.exists() else {}
+    # Reuse the existing checked cadastral workflow for public sale listings.
+    market_path = INPUT.parent / "market-listings.json"
+    direct_path = INPUT.parent / "direct-sales.json"
+    market = json.loads(market_path.read_text(encoding="utf-8")) if market_path.exists() else {"items": []}
+    direct = json.loads(direct_path.read_text(encoding="utf-8")) if direct_path.exists() else {"private_items": []}
+    market_items = market.get("items", [])
+    direct_items = direct.get("private_items", [])
+    combined = data.get("items", []) + market_items + direct_items
     cached = {str(f.get("properties", {}).get("pnu")): f for f in previous.get("features", [])
               if valid_pnu(f.get("properties", {}).get("pnu")) and valid_geometry(f.get("geometry"))}
     features, errors, attempts, unresolved, deferred = {}, {}, 0, 0, 0
     failures = {"gyeonggi": 0, "gyeonggi_search": 0, "vworld": 0}
     resolved_addresses, attempted_parcels = {}, {}
     addresses = {(parcel_address(x.get("name")) or parcel_address(x.get("address")) or {}).get("address")
-                 for x in data.get("items", [])}
+                 for x in combined}
     lookup_history = {k: v for k, v in (previous.get("lookup_attempts") or {}).items() if k in addresses}
-    ordered = sorted(data.get("items", []),
-                     key=lambda x: lookup_history.get((parcel_address(x.get("name")) or parcel_address(x.get("address")) or {}).get("address"), ""))
+    ordered = sorted(combined,
+                     key=lambda x: (lookup_history.get((parcel_address(x.get("name")) or parcel_address(x.get("address")) or {}).get("address"), ""), 0 if str(x.get("lot_id","")).startswith("sale:") else 1))
 
     def record_error(provider, exc):
         code = provider.upper() + "_" + str(exc)
@@ -268,6 +276,10 @@ def main():
 
     for item in ordered:
         target = parcel_address(item.get("name")) or parcel_address(item.get("address"))
+        if str(item.get("lot_id", "")).startswith("sale:"):
+            # Never display a single-parcel position for incomplete source addresses.
+            for field in ("lat", "lng", "location_precision", "geocode_source", "parcel_status"):
+                item.pop(field, None)
         if not target:
             item["pnu"], item["parcel_status"] = None, "address_unresolved"
             unresolved += 1
@@ -332,7 +344,7 @@ def main():
         "status": "partial" if errors and features else "provider_error" if errors else "pending" if deferred else "complete",
         "checked_at": datetime.now(timezone.utc).isoformat(), "key_configured": bool(KEY),
         "primary_provider": "경기부동산포털",
-        "verified_parcels": len(features), "verified_items": sum(x.get("parcel_status") == "verified" for x in data.get("items", [])),
+        "verified_parcels": len(features), "verified_items": sum(x.get("parcel_status") == "verified" for x in combined),
         "unresolved_items": unresolved, "requests": attempts, "deferred_items": deferred, "errors": errors,
     }
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
@@ -341,6 +353,10 @@ def main():
                                  ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     data["parcels"] = report
     INPUT.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if market_path.exists():
+        market_path.write_text(json.dumps(market, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if direct_path.exists():
+        direct_path.write_text(json.dumps(direct, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print("Cadastral boundary sync:", json.dumps(report, ensure_ascii=False), flush=True)
 
 
