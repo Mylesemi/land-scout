@@ -1,23 +1,23 @@
 {
-  "updated": "2026-12-27T02:43:09.225190+00:00",
+  "updated": "2026-12-27T03:45:18.459446+00:00",
   "sources": {
     "gwj": {
       "status": "ok",
       "count": 13,
-      "checked_at": "2026-12-27T02:43:09.225190+00:00",
+      "checked_at": "2026-12-27T03:45:18.459446+00:00",
       "url": "https://gwj.co.kr/bbs/board.php?bo_table=land&s_sido=%EA%B2%BD%EA%B8%B0%EB%8F%84"
     },
     "korea": {
       "status": "blocked",
       "count": 17,
-      "checked_at": "2026-12-27T02:43:09.225190+00:00",
+      "checked_at": "2026-12-27T03:45:18.459446+00:00",
       "last_success": "2026-12-27T00:54:09.512571+00:00",
       "url": "https://koreadongsan.com/land/"
     },
     "chonzip": {
       "status": "ok",
       "count": 12,
-      "checked_at": "2026-12-27T02:43:09.225190+00:00",
+      "checked_at": "2026-12-27T03:45:18.459446+00:00",
       "url": "https://chonzip.co.kr/region/%EA%B2%BD%EA%B8%B0/%EB%86%8D%EC%A7%80"
     }
   },
@@ -36,7 +36,7 @@
       "share": false,
       "multiple_parcels": false,
       "provider_pnu": null,
-      "pnu": null,
+      "pnu": "4111113600100280000",
       "parcel_status": "provider_error"
     },
     {
@@ -53,8 +53,12 @@
       "share": false,
       "multiple_parcels": false,
       "provider_pnu": null,
-      "pnu": null,
-      "parcel_status": "provider_error"
+      "pnu": "4161037022106060000",
+      "lat": 37.47461877200422,
+      "lng": 127.22425672602857,
+      "location_precision": "parcel",
+      "geocode_source": "경기부동산포털 연속지적도",
+      "parcel_status": "verified"
     },
     {
       "lot_id": "sale:chonzip-1796182874532",
@@ -70,7 +74,7 @@
       "share": true,
       "multiple_parcels": true,
       "provider_pnu": null,
-      "pnu": null,
+      "pnu": "4159134023108140000",
       "parcel_status": "provider_error"
     },
     {
@@ -87,7 +91,7 @@
       "share": false,
       "multiple_parcels": true,
       "provider_pnu": null,
-      "pnu": null,
+      "pnu": "4159132032101190000",
       "parcel_status": "provider_error"
     },
     {
@@ -104,7 +108,7 @@
       "share": false,
       "multiple_parcels": true,
       "provider_pnu": null,
-      "pnu": null,
+      "pnu": "4159132032100660000",
       "parcel_status": "provider_error"
     },
     {
@@ -121,7 +125,7 @@
       "share": false,
       "multiple_parcels": true,
       "provider_pnu": null,
-      "pnu": null,
+      "pnu": "4159132032101690008",
       "parcel_status": "provider_error"
     },
     {
@@ -138,8 +142,12 @@
       "share": false,
       "multiple_parcels": true,
       "provider_pnu": null,
-      "pnu": null,
-      "parcel_status": "provider_error"
+      "pnu": "4122025327105790000",
+      "lat": 37.010033545793156,
+      "lng": 126.90219015811991,
+      "location_precision": "parcel",
+      "geocode_source": "경기부동산포털 연속지적도",
+      "parcel_status": "verified"
     },
     {
       "lot_id": "sale:chonzip-1797382228176",
@@ -155,8 +163,12 @@
       "share": false,
       "multiple_parcels": true,
       "provider_pnu": null,
-      "pnu": null,
-      "parcel_status": "provider_error"
+      "pnu": "4122033021103500008",
+      "lat": 37.067132289594426,
+      "lng": 127.03155647520241,
+      "location_precision": "parcel",
+      "geocode_source": "경기부동산포털 연속지적도",
+      "parcel_status": "verified"
     },
     {
       "lot_id": "sale:chonzip-1797382332108",
@@ -172,8 +184,12 @@
       "share": false,
       "multiple_parcels": true,
       "provider_pnu": null,
-      "pnu": null,
-      "parcel_status": "provider_error"
+      "pnu": "4122033021104060017",
+      "lat": 37.063039681110574,
+      "lng": 127.03057955993145,
+      "location_precision": "parcel",
+      "geocode_source": "경기부동산포털 연속지적도",
+      "parcel_status": "verified"
     },
     {
       "lot_id": "sale:chonzip-1797382418842",
@@ -189,8 +205,12 @@
       "share": false,
       "multiple_parcels": true,
       "provider_pnu": null,
-      "pnu": null,
-      "parcel_status": "provider_error"
+      "pnu": "4122033021100990000",
+      "lat": 37.069245540245134,
+      "lng": 127.02838631373339,
+      "location_precision": "parcel",
+      "geocode_source": "경기부동산포털 연속지적도",
+      "parcel_status": "verified"
     },
     {
       "lot_id": "sale:chonzip-1797583416786",
@@ -206,8 +226,12 @@
       "share": false,
       "multiple_parcels": true,
       "provider_pnu": null,
-      "pnu": null,
-      "parcel_status": "provider_error"
+      "pnu": "4155033029101560024",
+      "lat": 36.965065899860384,
+      "lng": 127.26982294136208,
+      "location_precision": "parcel",
+      "geocode_source": "경기부동산포털 연속지적도",
+      "parcel_status": "verified"
     },
     {
       "lot_id": "sale:chonzip-1798266467474",
@@ -223,8 +247,12 @@
       "share": false,
       "multiple_parcels": true,
       "provider_pnu": null,
-      "pnu": null,
-      "parcel_status": "provider_error"
+      "pnu": "4155032034103370100",
+      "lat": 37.00348329556034,
+      "lng": 127.32691970765956,
+      "location_precision": "parcel",
+      "geocode_source": "경기부동산포털 연속지적도",
+      "parcel_status": "verified"
     },
     {
       "lot_id": "sale:gwj-135",
@@ -240,7 +268,7 @@
       "share": false,
       "multiple_parcels": false,
       "provider_pnu": null,
-      "pnu": null,
+      "pnu": "4146126222101360001",
       "parcel_status": "provider_error"
     },
     {
@@ -257,8 +285,12 @@
       "share": false,
       "multiple_parcels": false,
       "provider_pnu": null,
-      "pnu": null,
-      "parcel_status": "provider_error"
+      "pnu": "4122037028100110009",
+      "lat": 36.93654928836604,
+      "lng": 126.95481415115916,
+      "location_precision": "parcel",
+      "geocode_source": "경기부동산포털 연속지적도",
+      "parcel_status": "verified"
     },
     {
       "lot_id": "sale:gwj-206",
@@ -289,13 +321,13 @@
       "listing_checked_at": "2026-12-27",
       "share": false,
       "multiple_parcels": false,
-      "provider_pnu": null,
       "pnu": "4146125321106950013",
-      "parcel_status": "verified",
+      "provider_pnu": "4146125321106950013",
+      "lat": 37.354257210835996,
+      "lng": 127.24098998663011,
       "location_precision": "parcel",
       "geocode_source": "경기부동산포털 연속지적도",
-      "lat": 37.354257210835996,
-      "lng": 127.24098998663011
+      "parcel_status": "verified"
     },
     {
       "lot_id": "sale:gwj-233",
@@ -311,8 +343,12 @@
       "share": false,
       "multiple_parcels": false,
       "provider_pnu": null,
-      "pnu": null,
-      "parcel_status": "provider_error"
+      "pnu": "4122012400101540009",
+      "lat": 37.001522572555665,
+      "lng": 127.13313653230662,
+      "location_precision": "parcel",
+      "geocode_source": "경기부동산포털 연속지적도",
+      "parcel_status": "verified"
     },
     {
       "lot_id": "sale:gwj-234",
@@ -327,13 +363,13 @@
       "listing_checked_at": "2026-12-27",
       "share": false,
       "multiple_parcels": false,
-      "provider_pnu": null,
       "pnu": "4161011000100820011",
-      "parcel_status": "verified",
+      "provider_pnu": "4161011000100820011",
+      "lat": 37.382249218660675,
+      "lng": 127.2273808726236,
       "location_precision": "parcel",
       "geocode_source": "경기부동산포털 연속지적도",
-      "lat": 37.382249218660675,
-      "lng": 127.2273808726236
+      "parcel_status": "verified"
     },
     {
       "lot_id": "sale:gwj-244",
@@ -349,7 +385,7 @@
       "share": false,
       "multiple_parcels": false,
       "provider_pnu": null,
-      "pnu": null,
+      "pnu": "4161035026106760000",
       "parcel_status": "provider_error"
     },
     {
@@ -366,7 +402,7 @@
       "share": false,
       "multiple_parcels": false,
       "provider_pnu": null,
-      "pnu": null,
+      "pnu": "4146125326101100034",
       "parcel_status": "provider_error"
     },
     {
@@ -433,7 +469,7 @@
       "share": false,
       "multiple_parcels": false,
       "provider_pnu": null,
-      "pnu": null,
+      "pnu": "4161034025200510001",
       "parcel_status": "provider_error"
     },
     {

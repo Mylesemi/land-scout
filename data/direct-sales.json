@@ -61,9 +61,13 @@
       "appraisal": 150000000,
       "road_address": "경기도 화성시 만세구 향남읍 갈천웃말길 51-11",
       "provider_pnu": null,
-      "pnu": null,
+      "pnu": "4159125333100510000",
       "listing_status": "unavailable",
-      "parcel_status": "provider_error"
+      "lat": 37.12877081926227,
+      "lng": 126.97420523021117,
+      "location_precision": "parcel",
+      "geocode_source": "경기부동산포털 연속지적도",
+      "parcel_status": "verified"
     },
     {
       "lot_id": "sale:daangn-4872740",
@@ -132,7 +136,7 @@
       },
       "multiple_parcels": true,
       "provider_pnu": null,
-      "pnu": null,
+      "pnu": "4155040029109900000",
       "parcel_status": "provider_error"
     },
     {
