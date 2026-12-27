@@ -1,23 +1,23 @@
 {
-  "updated": "2026-12-27T00:58:43.772117+00:00",
+  "updated": "2026-12-27T02:43:09.225190+00:00",
   "sources": {
     "gwj": {
       "status": "ok",
       "count": 13,
-      "checked_at": "2026-12-27T00:58:43.772117+00:00",
+      "checked_at": "2026-12-27T02:43:09.225190+00:00",
       "url": "https://gwj.co.kr/bbs/board.php?bo_table=land&s_sido=%EA%B2%BD%EA%B8%B0%EB%8F%84"
     },
     "korea": {
       "status": "blocked",
       "count": 17,
-      "checked_at": "2026-12-27T00:58:43.772117+00:00",
+      "checked_at": "2026-12-27T02:43:09.225190+00:00",
       "last_success": "2026-12-27T00:54:09.512571+00:00",
       "url": "https://koreadongsan.com/land/"
     },
     "chonzip": {
       "status": "ok",
       "count": 12,
-      "checked_at": "2026-12-27T00:58:43.772117+00:00",
+      "checked_at": "2026-12-27T02:43:09.225190+00:00",
       "url": "https://chonzip.co.kr/region/%EA%B2%BD%EA%B8%B0/%EB%86%8D%EC%A7%80"
     }
   },
